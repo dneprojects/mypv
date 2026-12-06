@@ -127,6 +127,12 @@
       },
       "target_temperature": {
         "name": "Target Temperature"
+      },
+      "target_temperature_hysteresis": {
+        "name": "Target Temperature Hysteresis"
+      },
+      "boost_hysteresis": {
+        "name": "Boost Hysteresis"
       }
     },
     "select": {

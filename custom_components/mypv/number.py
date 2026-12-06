@@ -5,7 +5,12 @@ from typing import TYPE_CHECKING, NamedTuple
 
 from homeassistant.components.number import NumberDeviceClass, NumberEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import UnitOfPower, UnitOfTemperature, UnitOfTime
+from homeassistant.const import (
+    EntityCategory,
+    UnitOfPower,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import slugify
@@ -163,6 +168,7 @@ class MpvSetupNumber(NamedTuple):
     max_value: float
     step: float
     scale: int = 1
+    entity_category: EntityCategory | None = None
 
 
 SETUP_NUMBERS: dict[str, MpvSetupNumber] = {
@@ -180,6 +186,25 @@ SETUP_NUMBERS: dict[str, MpvSetupNumber] = {
         NumberDeviceClass.POWER, UnitOfPower.WATT, -1000, 1000, 10
     ),
     "tout": MpvSetupNumber(NumberDeviceClass.DURATION, UnitOfTime.SECONDS, 10, 180, 10),
+    # Hysteresis below ``ww1target`` and ``ww1boost``, stored in tenths.
+    "ww_targ_h": MpvSetupNumber(
+        NumberDeviceClass.TEMPERATURE_DELTA,
+        UnitOfTemperature.CELSIUS,
+        0.1,
+        9.9,
+        0.1,
+        scale=10,
+        entity_category=EntityCategory.CONFIG,
+    ),
+    "ww_boost_h": MpvSetupNumber(
+        NumberDeviceClass.TEMPERATURE_DELTA,
+        UnitOfTemperature.CELSIUS,
+        0.1,
+        9.9,
+        0.1,
+        scale=10,
+        entity_category=EntityCategory.CONFIG,
+    ),
 }
 
 
@@ -202,6 +227,7 @@ class MpvSetupControl(MpvEntity, NumberEntity):
         self._attr_native_min_value = spec.min_value
         self._attr_native_max_value = spec.max_value
         self._attr_native_step = spec.step
+        self._attr_entity_category = spec.entity_category
 
     def _displayed(self, stored: float) -> float:
         """Convert a value as the device stores it to the one shown.

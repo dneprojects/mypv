@@ -5,6 +5,7 @@ User-facing release notes. For the detailed technical changelog see
 
 ## v1.8.0b1
 - Beta for 1.8.0.
+- New: hysteresis settings for target and boost temperature.
 - The devices are asked for new firmware once a day.
 - A failed firmware update stops the installation with an error; the update state shows "Update failed".
 - Firmware download progress on AC•THOR devices that report `upd_pct`.

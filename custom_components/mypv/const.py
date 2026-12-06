@@ -226,6 +226,8 @@ SETUP_TYPES: dict[str, MpvDescription] = {
     "bstmode": MpvDescription("Enable Boost Mode", None, "switch"),
     "ww1target": MpvDescription("Target Temperature", None, "number"),
     "ww1boost": MpvDescription("Boost Min Temperature", None, "number"),
+    "ww_targ_h": MpvDescription("Target Temperature Hysteresis", None, "number"),
+    "ww_boost_h": MpvDescription("Boost Hysteresis", None, "number"),
     "ptarget": MpvDescription("Target Grid Power", UnitOfPower.WATT, "number"),
     "ctrl": MpvDescription("Control type", None, "ctrl_type"),
     "sec_level": MpvDescription("Encryption", None, "enc_stat"),
