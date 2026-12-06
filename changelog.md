@@ -3,6 +3,16 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
+## v1.8.0
+- The devices are asked for new firmware once a day.
+- A failed firmware update stops the installation with an error; the update state shows "Update failed".
+- Firmware download progress on AC•THOR devices that report `upd_pct`.
+- New diagnostics download, with addresses, serial numbers and passwords removed.
+- New "Restart" button per device.
+- Discovery via zeroconf.
+- Entries are identified by serial number; a device that got a new IP address is found again.
+- Address and password can be changed via "Reconfigure".
+
 ## v1.7.12
 - Fixed: the "Power" and "PID Power" controls now have the unit W; Home Assistant warned about the missing unit (#63).
 

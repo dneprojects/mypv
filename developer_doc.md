@@ -4,6 +4,56 @@ Detailed, technical changelog for developers. End-user-facing release notes live
 in [`changelog.md`](changelog.md) as concise one-liners; this file keeps the full
 rationale and implementation detail for each release.
 
+## v1.8.0
+
+Features ported from core `my_pv` (my-pv 0.0.17); the custom transport stays.
+
+### Daily firmware check
+`MypvCommunicator.check_firmware_update` sends `check_fwupd=1` to `setup.jsn`
+after a device's poll, at most every 24 h (`MpyDevice.next_check_fwupd`, as
+core's `_next_check_fwupd`). It goes over the device's own connection, so it
+queues behind the reads (#60). Gate: `fwversionlatest` reported or
+`supports_remote_install()`. Failures are logged at debug and not retried
+before the next interval; no setup refresh is scheduled.
+
+### Firmware states
+- `upd_state` 99 (library: "Update Failed") aborts `_wait_for` at once with
+  `firmware_update_failed`; the sensor enum gained `update_failed`. The Solthor
+  enum is unchanged (no 99 known there).
+- `upd_pct` is read after `upd_percentage` and counts for
+  `supports_remote_install()`.
+- `update_percentage` now uses the Solthor offset (3, 4, 5) for the download
+  states.
+- No `release_url`: no stable official firmware changelog URL was found.
+
+### Diagnostics
+Entry data plus each device's `setup`, `data` and `state_dict`. Keys are
+redacted by `_`-separated parts (ip, mac, sn, serials, ssid, number, ...) and
+substrings (key, pass, secret, token); Wi-Fi keys too, except the signal.
+
+### Restart button
+`reboot_device=1` to `setup.jsn`. The library's base config `000000.json`
+declares it for every device without a firmware gate, so every device gets
+it. Device class RESTART, entity category CONFIG.
+
+### Serial number as unique id, zeroconf, reconfigure
+- Config entry minor version 2: unique id = serial of `CONF_HOSTS[0]`
+  (was `mypv_<ip>`). `async_migrate_entry` takes it from the device registry
+  (single host, single device) or reads `mypv_dev.jsn` from the first host.
+  Unknown serial or a duplicate entry: old id kept, warning logged, minor
+  version left at 1 so the next start retries.
+- `CONF_SERIALS` (serial -> host) is stored at setup and on creation; it tells
+  which host of a multi-host entry moved. Entity and device ids are keyed by
+  serial already and do not change.
+- DHCP, zeroconf and UDP discovery share `_async_step_discovered`. A known
+  serial at a new IP rewrites that host, `DEV_IP` and the map and reloads the
+  entry. `registered_devices: true` was added to the DHCP matchers; it only
+  takes effect for devices with a MAC connection, which this integration does
+  not register.
+- `async_step_reconfigure` takes comma-separated hosts and an optional
+  password. Every serial found must already belong to the entry, otherwise
+  `unique_id_mismatch`.
+
 ## v1.7.12
 
 ### The power controls declare W
