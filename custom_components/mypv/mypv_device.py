@@ -16,7 +16,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
 
 from .binary_sensor import MpvBin1Sensor, MpvBin2Sensor, MpvBin3Sensor, MpvBinSensor
-from .button import MpvBoostButton, MpvBoostOffButton
+from .button import MpvBoostButton, MpvBoostOffButton, MpvRebootButton
 from .const import DOMAIN, SENSOR_TYPES, SETUP_TYPES, MpvDescription
 from .number import MpvPidPowerControl, MpvPowerControl, MpvSetupControl
 from .select import MpvCtrlTypeSelect
@@ -204,6 +204,8 @@ class MpyDevice:
             self.logger.debug("Setup Key: %s: %s", key, self.setup[key])
             collection, entity_cls = target
             collection.append(entity_cls(self, key, desc))
+
+        self.buttons.append(MpvRebootButton(self))
 
         if self.model != "Solthor":
             self.switches.append(MpvHttpSwitch(self, "ctrl"))

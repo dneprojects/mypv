@@ -3,9 +3,11 @@
 import logging
 from typing import TYPE_CHECKING
 
-from homeassistant.components.button import ButtonEntity
+from homeassistant.components.button import ButtonDeviceClass, ButtonEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import COMM_HUB, DOMAIN, MpvDescription
@@ -49,3 +51,23 @@ class MpvBoostOffButton(MpvBoostButton):
     async def async_press(self) -> None:
         """Instruct the button to deactivate."""
         await self.comm.activate_boost(self.device, 0)  # 0 to deactivate boost
+
+
+class MpvRebootButton(MpvEntity, ButtonEntity):
+    """Restart the device (``reboot_device``, offered by every model)."""
+
+    _attr_device_class = ButtonDeviceClass.RESTART
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, device: MpyDevice) -> None:
+        """Initialize the button."""
+        super().__init__(device, "Restart")
+
+    async def async_press(self) -> None:
+        """Send the restart command."""
+        if not await self.comm.reboot(self.device):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="firmware_command_failed",
+                translation_placeholders={"command": "reboot_device"},
+            )

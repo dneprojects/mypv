@@ -70,6 +70,9 @@
       },
       "stop_boost": {
         "name": "Boost stoppen"
+      },
+      "restart": {
+        "name": "Neustart"
       }
     },
     "number": {

@@ -153,6 +153,7 @@ async def test_boost_buttons_exist_when_the_control_read_fails(
     ] == [
         "button.ac_elwa_2_123456_start_boost",
         "button.ac_elwa_2_123456_stop_boost",
+        "button.ac_elwa_2_123456_restart",
     ]
 
 

@@ -404,6 +404,10 @@ class MypvCommunicator(DataUpdateCoordinator[None]):
         """
         return await self._write(device, command, _SETUP_PATH, {command: 1})
 
+    async def reboot(self, device: MpyDevice) -> bool:
+        """Restart the device."""
+        return await self._write(device, "reboot", _SETUP_PATH, {"reboot_device": 1})
+
     def get_state_dict(self, text: str, device: MpyDevice) -> None:
         """Convert lines to state dict."""
         text = text.replace("\r\n", "<br>").replace("\n", "<br>")
