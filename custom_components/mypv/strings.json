@@ -673,6 +673,9 @@
     },
     "setup_write_failed": {
       "message": "The device did not accept the new setting."
+    },
+    "boost_mode_disabled": {
+      "message": "Boost mode is disabled on the device. Enable it first."
     }
   }
 }

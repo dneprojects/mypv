@@ -66,8 +66,13 @@ rejected write raises `setup_write_failed` and keeps the old value.
 Like core `water_heater.py`: created when `mainmode != 6` and both
 `ww1target` and `temp1` are reported (core's primary mode HOT_WATER). Target
 `ww1target` uses the number entity's `SETUP_NUMBERS` spec (x10, 40-80 °C,
-step 1); the library declares divider 10 too. On/off via `devmode`; state is
-`on`/`off`, no operation modes, boost not mapped. `_attr_name = None` as the
+step 1); the library declares divider 10 too. On/off via `devmode`.
+Operation modes: `off` (devmode 0), `electric` (devmode 1) and `high_demand`
+(manual boost, `bststrt` 1/0 like the boost buttons, shown from
+`boostactive`). Boost is listed only while `bstmode == 1`, the switch's
+reading; the entity never writes `bstmode`. devmode is written only when it
+changes. The target is `ww1boost` during a boost, else `ww1target` (same
+40-80 °C spec). `_attr_name = None` as the
 climate entity, unique id `{serial}_water_heater`. The individual entities
 stay. The translation coverage test skips the two device-named platforms.
 

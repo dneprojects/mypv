@@ -673,6 +673,9 @@
     },
     "setup_write_failed": {
       "message": "Das Gerät hat die neue Einstellung nicht angenommen."
+    },
+    "boost_mode_disabled": {
+      "message": "Der Boost-Modus ist am Gerät deaktiviert. Bitte zuerst aktivieren."
     }
   }
 }

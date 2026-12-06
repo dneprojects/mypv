@@ -4,13 +4,14 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.water_heater import (
     STATE_ELECTRIC,
+    STATE_HIGH_DEMAND,
     WaterHeaterEntity,
     WaterHeaterEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .climate import MAINMODE_SPACE_HEATING
@@ -22,8 +23,11 @@ if TYPE_CHECKING:
     from .mypv_device import MpyDevice
 
 _TARGET_KEY = "ww1target"
+_BOOST_TARGET_KEY = "ww1boost"
 _DEVMODE_KEY = "devmode"
-# Same bounds and scaling as the "Target Temperature" number entity.
+_BSTMODE_KEY = "bstmode"
+# Same bounds and scaling as the "Target Temperature" number entity; the boost
+# temperature number uses identical ones.
 _TARGET = SETUP_NUMBERS[_TARGET_KEY]
 
 
@@ -66,12 +70,34 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         """Initialize the water heater entity."""
         super().__init__(device, "water_heater")
         self._attr_translation_key = None
-        self._attr_operation_list = [STATE_OFF, STATE_ELECTRIC]
+
+    @property
+    def _enabled(self) -> bool:
+        return self.device.setup.get(_DEVMODE_KEY) == 1
+
+    @property
+    def _boost_mode(self) -> bool:
+        # Same reading as the "Enable Boost Mode" switch.
+        return self.device.setup.get(_BSTMODE_KEY) == 1
+
+    @property
+    def _boosting(self) -> bool:
+        return bool(self.device.data.get("boostactive"))
+
+    @property
+    def operation_list(self) -> list[str]:
+        """Return the modes; Boost only while boost mode is enabled."""
+        modes = [STATE_OFF, STATE_ELECTRIC]
+        if self._boost_mode:
+            modes.append(STATE_HIGH_DEMAND)
+        return modes
 
     @property
     def current_operation(self) -> str:
-        """Return whether the device is enabled."""
-        return STATE_ELECTRIC if self.device.setup.get(_DEVMODE_KEY) == 1 else STATE_OFF
+        """Return off, PV heating or a running boost."""
+        if not self._enabled:
+            return STATE_OFF
+        return STATE_HIGH_DEMAND if self._boosting else STATE_ELECTRIC
 
     @property
     def current_temperature(self) -> float | None:
@@ -80,8 +106,16 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
 
     @property
     def target_temperature(self) -> float | None:
-        """Return the target water temperature."""
-        return self._scaled(self.device.setup.get(_TARGET_KEY))
+        """Return the target of the active mode."""
+        return self._scaled(self.device.setup.get(self._target_key))
+
+    @property
+    def _target_key(self) -> str:
+        return (
+            _BOOST_TARGET_KEY
+            if self.current_operation == STATE_HIGH_DEMAND
+            else _TARGET_KEY
+        )
 
     @staticmethod
     def _scaled(value: Any) -> float | None:
@@ -102,9 +136,25 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         self.device.setup = {**self.device.setup, key: value}
         self.async_write_ha_state()
 
+    async def _boost(self, start: bool) -> None:
+        """Start or stop the manual boost, like the boost buttons."""
+        if not await self.comm.activate_boost(self.device, int(start)):
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="setup_write_failed",
+            )
+        self.device.data = {**self.device.data, "boostactive": int(start)}
+        self.async_write_ha_state()
+
+    async def _enable(self) -> None:
+        if not self._enabled:
+            await self._write(_DEVMODE_KEY, 1)
+
     async def async_set_temperature(self, **kwargs: Any) -> None:
-        """Set the target temperature."""
-        await self._write(_TARGET_KEY, round(kwargs[ATTR_TEMPERATURE] * _TARGET.scale))
+        """Set the target of the active mode."""
+        await self._write(
+            self._target_key, round(kwargs[ATTR_TEMPERATURE] * _TARGET.scale)
+        )
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable the device."""
@@ -115,5 +165,20 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         await self._write(_DEVMODE_KEY, 0)
 
     async def async_set_operation_mode(self, operation_mode: str) -> None:
-        """Switch between off and electric heating."""
-        await self._write(_DEVMODE_KEY, 0 if operation_mode == STATE_OFF else 1)
+        """Switch off, to PV heating or to a manual boost."""
+        if operation_mode == STATE_OFF:
+            await self._write(_DEVMODE_KEY, 0)
+            return
+        if operation_mode == STATE_HIGH_DEMAND:
+            # Boost mode is the user's setting; never written from here.
+            if not self._boost_mode:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="boost_mode_disabled",
+                )
+            await self._enable()
+            await self._boost(True)
+            return
+        await self._enable()
+        if self._boosting:
+            await self._boost(False)
