@@ -10,8 +10,11 @@ from custom_components.mypv.connection import MyPVConnectionError
 from custom_components.mypv.const import COMM_HUB, DOMAIN
 from homeassistant.components.water_heater import (
     ATTR_CURRENT_TEMPERATURE,
+    ATTR_OPERATION_MODE,
     DOMAIN as WATER_HEATER_DOMAIN,
+    SERVICE_SET_OPERATION_MODE,
     SERVICE_SET_TEMPERATURE,
+    STATE_ELECTRIC,
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -19,7 +22,6 @@ from homeassistant.const import (
     SERVICE_TURN_OFF,
     SERVICE_TURN_ON,
     STATE_OFF,
-    STATE_ON,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -38,7 +40,7 @@ async def test_water_heater_state(
     """Water temperature from temp1, target from ww1target, both in tenths."""
     state = hass.states.get(ENTITY_ID)
     assert state is not None
-    assert state.state == STATE_ON
+    assert state.state == STATE_ELECTRIC
     assert state.attributes[ATTR_CURRENT_TEMPERATURE] == 45.2
     assert state.attributes[ATTR_TEMPERATURE] == 50.0
     assert state.attributes["min_temp"] == 40
@@ -111,7 +113,7 @@ async def test_set_temperature_writes_tenths(
     ("service", "expected", "state"),
     [
         pytest.param(SERVICE_TURN_OFF, "/setup.jsn?devmode=0", STATE_OFF, id="off"),
-        pytest.param(SERVICE_TURN_ON, "/setup.jsn?devmode=1", STATE_ON, id="on"),
+        pytest.param(SERVICE_TURN_ON, "/setup.jsn?devmode=1", STATE_ELECTRIC, id="on"),
     ],
 )
 @pytest.mark.usefixtures("setup_integration")
@@ -130,6 +132,30 @@ async def test_on_off_writes_devmode(
     current = hass.states.get(ENTITY_ID)
     assert current is not None
     assert current.state == state
+
+
+@pytest.mark.parametrize(
+    ("mode", "expected"),
+    [
+        pytest.param(STATE_OFF, "/setup.jsn?devmode=0", id="off"),
+        pytest.param(STATE_ELECTRIC, "/setup.jsn?devmode=1", id="electric"),
+    ],
+)
+@pytest.mark.usefixtures("setup_integration")
+async def test_operation_mode_writes_devmode(
+    hass: HomeAssistant, mock_device: FakeWorld, mode: str, expected: str
+) -> None:
+    """The operation modes off and electric switch devmode."""
+    await hass.services.async_call(
+        WATER_HEATER_DOMAIN,
+        SERVICE_SET_OPERATION_MODE,
+        {ATTR_ENTITY_ID: ENTITY_ID, ATTR_OPERATION_MODE: mode},
+        blocking=True,
+    )
+    assert expected in mock_device.requested
+    current = hass.states.get(ENTITY_ID)
+    assert current is not None
+    assert current.state == mode
 
 
 async def test_write_failure_raises(
@@ -151,4 +177,4 @@ async def test_write_failure_raises(
     assert err.value.translation_key == "setup_write_failed"
     state = hass.states.get(ENTITY_ID)
     assert state is not None
-    assert state.state == STATE_ON
+    assert state.state == STATE_ELECTRIC

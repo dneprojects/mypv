@@ -3,11 +3,12 @@
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.water_heater import (
+    STATE_ELECTRIC,
     WaterHeaterEntity,
     WaterHeaterEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, STATE_ON, UnitOfTemperature
+from homeassistant.const import ATTR_TEMPERATURE, STATE_OFF, UnitOfTemperature
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -52,7 +53,9 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
 
     _attr_name = None
     _attr_supported_features = (
-        WaterHeaterEntityFeature.TARGET_TEMPERATURE | WaterHeaterEntityFeature.ON_OFF
+        WaterHeaterEntityFeature.TARGET_TEMPERATURE
+        | WaterHeaterEntityFeature.ON_OFF
+        | WaterHeaterEntityFeature.OPERATION_MODE
     )
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = _TARGET.min_value
@@ -63,11 +66,12 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         """Initialize the water heater entity."""
         super().__init__(device, "water_heater")
         self._attr_translation_key = None
+        self._attr_operation_list = [STATE_OFF, STATE_ELECTRIC]
 
     @property
     def current_operation(self) -> str:
         """Return whether the device is enabled."""
-        return STATE_ON if self.device.setup.get(_DEVMODE_KEY) == 1 else STATE_OFF
+        return STATE_ELECTRIC if self.device.setup.get(_DEVMODE_KEY) == 1 else STATE_OFF
 
     @property
     def current_temperature(self) -> float | None:
@@ -109,3 +113,7 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable the device."""
         await self._write(_DEVMODE_KEY, 0)
+
+    async def async_set_operation_mode(self, operation_mode: str) -> None:
+        """Switch between off and electric heating."""
+        await self._write(_DEVMODE_KEY, 0 if operation_mode == STATE_OFF else 1)

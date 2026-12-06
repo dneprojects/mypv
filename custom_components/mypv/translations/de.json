@@ -77,7 +77,7 @@
         "name": "Relais"
       },
       "wp_flag": {
-        "name": "Wärmepumpen-Freigabe"
+        "name": "wp_flag"
       }
     },
     "button": {
@@ -410,10 +410,10 @@
         "name": "DNS"
       },
       "ecarboostctr": {
-        "name": "E-Auto Boost-Zähler"
+        "name": "ecarboostctr"
       },
       "ecarstate": {
-        "name": "E-Auto Status"
+        "name": "ecarstate"
       },
       "gateway": {
         "name": "Gateway"
@@ -422,181 +422,181 @@
         "name": "IP"
       },
       "legboostnext": {
-        "name": "Nächster Legionellen-Boost"
+        "name": "legboostnext"
       },
       "load_nom": {
-        "name": "Nennleistung Last"
+        "name": "load_nom"
       },
       "load_state": {
-        "name": "Laststatus"
+        "name": "load_state"
       },
       "m0bat": {
-        "name": "Zähler 0 Batterie"
+        "name": "m0bat"
       },
       "m0l1": {
-        "name": "Zähler 0 L1"
+        "name": "m0l1"
       },
       "m0l2": {
-        "name": "Zähler 0 L2"
+        "name": "m0l2"
       },
       "m0l3": {
-        "name": "Zähler 0 L3"
+        "name": "m0l3"
       },
       "m0sum": {
-        "name": "Zähler 0 Summe"
+        "name": "m0sum"
       },
       "m1devstate": {
-        "name": "Zähler 1 Gerätestatus"
+        "name": "m1devstate"
       },
       "m1l1": {
-        "name": "Zähler 1 L1"
+        "name": "m1l1"
       },
       "m1l2": {
-        "name": "Zähler 1 L2"
+        "name": "m1l2"
       },
       "m1l3": {
-        "name": "Zähler 1 L3"
+        "name": "m1l3"
       },
       "m1sum": {
-        "name": "Zähler 1 Summe"
+        "name": "m1sum"
       },
       "m2devstate": {
-        "name": "Zähler 2 Gerätestatus"
+        "name": "m2devstate"
       },
       "m2l1": {
-        "name": "Zähler 2 L1"
+        "name": "m2l1"
       },
       "m2l2": {
-        "name": "Zähler 2 L2"
+        "name": "m2l2"
       },
       "m2l3": {
-        "name": "Zähler 2 L3"
+        "name": "m2l3"
       },
       "m2soc": {
-        "name": "Zähler 2 Ladezustand"
+        "name": "m2soc"
       },
       "m2state": {
-        "name": "Zähler 2 Status"
+        "name": "m2state"
       },
       "m2sum": {
-        "name": "Zähler 2 Summe"
+        "name": "m2sum"
       },
       "m3devstate": {
-        "name": "Zähler 3 Gerätestatus"
+        "name": "m3devstate"
       },
       "m3l1": {
-        "name": "Zähler 3 L1"
+        "name": "m3l1"
       },
       "m3l2": {
-        "name": "Zähler 3 L2"
+        "name": "m3l2"
       },
       "m3l3": {
-        "name": "Zähler 3 L3"
+        "name": "m3l3"
       },
       "m3soc": {
-        "name": "Zähler 3 Ladezustand"
+        "name": "m3soc"
       },
       "m3sum": {
-        "name": "Zähler 3 Summe"
+        "name": "m3sum"
       },
       "m4devstate": {
-        "name": "Zähler 4 Gerätestatus"
+        "name": "m4devstate"
       },
       "m4l1": {
-        "name": "Zähler 4 L1"
+        "name": "m4l1"
       },
       "m4l2": {
-        "name": "Zähler 4 L2"
+        "name": "m4l2"
       },
       "m4l3": {
-        "name": "Zähler 4 L3"
+        "name": "m4l3"
       },
       "m4sum": {
-        "name": "Zähler 4 Summe"
+        "name": "m4sum"
       },
       "meter1_id": {
-        "name": "Zähler 1 ID"
+        "name": "meter1_id"
       },
       "meter1_ip": {
-        "name": "Zähler 1 IP"
+        "name": "meter1_ip"
       },
       "meter2_id": {
-        "name": "Zähler 2 ID"
+        "name": "meter2_id"
       },
       "meter2_ip": {
-        "name": "Zähler 2 IP"
+        "name": "meter2_ip"
       },
       "meter3_id": {
-        "name": "Zähler 3 ID"
+        "name": "meter3_id"
       },
       "meter3_ip": {
-        "name": "Zähler 3 IP"
+        "name": "meter3_ip"
       },
       "meter4_id": {
-        "name": "Zähler 4 ID"
+        "name": "meter4_id"
       },
       "meter4_ip": {
-        "name": "Zähler 4 IP"
+        "name": "meter4_ip"
       },
       "meter5_id": {
-        "name": "Zähler 5 ID"
+        "name": "meter5_id"
       },
       "meter5_ip": {
-        "name": "Zähler 5 IP"
+        "name": "meter5_ip"
       },
       "meter6_id": {
-        "name": "Zähler 6 ID"
+        "name": "meter6_id"
       },
       "meter6_ip": {
-        "name": "Zähler 6 IP"
+        "name": "meter6_ip"
       },
       "mss10": {
-        "name": "Multimode-Slave 10 Status"
+        "name": "mss10"
       },
       "mss11": {
-        "name": "Multimode-Slave 11 Status"
+        "name": "mss11"
       },
       "mss2": {
-        "name": "Multimode-Slave 2 Status"
+        "name": "mss2"
       },
       "mss3": {
-        "name": "Multimode-Slave 3 Status"
+        "name": "mss3"
       },
       "mss4": {
-        "name": "Multimode-Slave 4 Status"
+        "name": "mss4"
       },
       "mss5": {
-        "name": "Multimode-Slave 5 Status"
+        "name": "mss5"
       },
       "mss6": {
-        "name": "Multimode-Slave 6 Status"
+        "name": "mss6"
       },
       "mss7": {
-        "name": "Multimode-Slave 7 Status"
+        "name": "mss7"
       },
       "mss8": {
-        "name": "Multimode-Slave 8 Status"
+        "name": "mss8"
       },
       "mss9": {
-        "name": "Multimode-Slave 9 Status"
+        "name": "mss9"
       },
       "power1_grid": {
-        "name": "Netzleistung 1"
+        "name": "power1_grid"
       },
       "power1_solar": {
-        "name": "Solarleistung 1"
+        "name": "power1_solar"
       },
       "power2_grid": {
-        "name": "Netzleistung 2"
+        "name": "power2_grid"
       },
       "power2_solar": {
-        "name": "Solarleistung 2"
+        "name": "power2_solar"
       },
       "power3_grid": {
-        "name": "Netzleistung 3"
+        "name": "power3_grid"
       },
       "power3_solar": {
-        "name": "Solarleistung 3"
+        "name": "power3_solar"
       },
       "temperatur_1": {
         "name": "Temperatur 1"
@@ -611,13 +611,13 @@
         "name": "Temperatur 4"
       },
       "wp_time1_ctr": {
-        "name": "Wärmepumpe Zeitfenster 1 Zähler"
+        "name": "wp_time1_ctr"
       },
       "wp_time2_ctr": {
-        "name": "Wärmepumpe Zeitfenster 2 Zähler"
+        "name": "wp_time2_ctr"
       },
       "wp_time3_ctr": {
-        "name": "Wärmepumpe Zeitfenster 3 Zähler"
+        "name": "wp_time3_ctr"
       }
     },
     "switch": {
