@@ -3,7 +3,8 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
-## v1.8.0
+## v1.8.0b1
+- Beta for 1.8.0.
 - The devices are asked for new firmware once a day.
 - A failed firmware update stops the installation with an error; the update state shows "Update failed".
 - Firmware download progress on AC•THOR devices that report `upd_pct`.
