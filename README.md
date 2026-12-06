@@ -34,6 +34,20 @@ This will turn on the heater for a predefined time period (number.control_value_
 The Boost mode, if enabled, works on a weekly schedule to maintain a given minimum temperature. It can be started manually by a button press (if enabled). It stops, if the temperature preset is reached.
 - Three energy consumption entities show the amount of spent energy per day, per month, or total. By means of an action called mypv.reset_energy_sensor each one of these cumulated values can be reset to zero.
 
+## Comparison with the official my-PV integration
+
+Home Assistant includes the official `my_pv` integration, maintained by my-PV at platinum quality level. It covers basic monitoring, water heater, heating, firmware update and discovery.
+
+This integration adds:
+- real-time power and PID control via `control.html`
+- energy counters
+- all data points the device reports
+- firmware info for every part (control unit, power unit, co-controller)
+- AC ELWA (1st generation)
+- several devices in one entry
+
+Don't run both against the same device: it serves only one connection at a time (see #60). Both integrations discover devices, so ignore the discovery of the one you don't use. There is no automatic migration between them.
+
 ## Maintenance
 
 This integration is actively maintained. If any problem occurs, please use the issues category on github to report it. You can also open an issue report if you have an additional feature request.
