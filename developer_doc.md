@@ -54,6 +54,14 @@ it. Device class RESTART, entity category CONFIG.
   password. Every serial found must already belong to the entry, otherwise
   `unique_id_mismatch`.
 
+### Space heating climate
+Ported from core `climate.py`. Created at setup when `setup.mainmode == 6` and
+`temp1` is reported; a later mode change needs a reload. Current `temp1`/10,
+target `rh1_target`/10 (written x10 via `set_number`), HEAT/OFF via `devmode`
+1/0. Range 5-95 °C, step 0.1, from the library's `200.json`; the device
+reports no range. `_attr_name = None`, unique id `{serial}_climate`. A
+rejected write raises `setup_write_failed` and keeps the old value.
+
 ## v1.7.12
 
 ### The power controls declare W

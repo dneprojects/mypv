@@ -664,6 +664,9 @@
     },
     "firmware_update_failed": {
       "message": "The device reported that the firmware update failed."
+    },
+    "setup_write_failed": {
+      "message": "The device did not accept the new setting."
     }
   }
 }

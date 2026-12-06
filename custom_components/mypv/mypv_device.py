@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.button import ButtonEntity
+from homeassistant.components.climate import ClimateEntity
 from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
@@ -17,6 +18,7 @@ from homeassistant.util import dt as dt_util
 
 from .binary_sensor import MpvBin1Sensor, MpvBin2Sensor, MpvBin3Sensor, MpvBinSensor
 from .button import MpvBoostButton, MpvBoostOffButton, MpvRebootButton
+from .climate import MpvClimate, has_space_heating
 from .const import DOMAIN, SENSOR_TYPES, SETUP_TYPES, MpvDescription
 from .number import MpvPidPowerControl, MpvPowerControl, MpvSetupControl
 from .select import MpvCtrlTypeSelect
@@ -90,6 +92,7 @@ class MpyDevice:
         self.buttons: list[ButtonEntity] = []
         self.switches: list[SwitchEntity] = []
         self.selects: list[SelectEntity] = []
+        self.climates: list[ClimateEntity] = []
         self.energy_sensors: list[MpvEnergySensor] = []
         self.state_dict: dict[str, str] = {}
         self.pid_power: float = 0
@@ -206,6 +209,8 @@ class MpyDevice:
             collection.append(entity_cls(self, key, desc))
 
         self.buttons.append(MpvRebootButton(self))
+        if has_space_heating(self.setup, self.data):
+            self.climates.append(MpvClimate(self))
 
         if self.model != "Solthor":
             self.switches.append(MpvHttpSwitch(self, "ctrl"))

@@ -430,6 +430,9 @@
     },
     "firmware_update_failed": {
       "message": "Das Gerät hat gemeldet, dass das Firmware-Update fehlgeschlagen ist."
+    },
+    "setup_write_failed": {
+      "message": "Das Gerät hat die neue Einstellung nicht angenommen."
     }
   }
 }
