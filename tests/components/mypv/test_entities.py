@@ -1,5 +1,6 @@
 """Tests for the myPV entities and their states."""
 
+import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     mock_restore_cache_with_extra_data,
@@ -7,7 +8,13 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.mypv.const import CONF_HOSTS, DEV_IP, DOMAIN
 from homeassistant.components.sensor import SensorStateClass
-from homeassistant.const import CONF_PASSWORD, EVENT_STATE_CHANGED, STATE_UNKNOWN
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    CONF_PASSWORD,
+    EVENT_STATE_CHANGED,
+    STATE_UNKNOWN,
+    UnitOfPower,
+)
 from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 
@@ -65,6 +72,22 @@ async def test_control_entities(
 
     # Old firmware without sec_level has no encryption sensor.
     assert hass.states.get(f"sensor.{PREFIX}_encryption") is None
+
+
+@pytest.mark.parametrize(
+    "entity_id",
+    [
+        pytest.param(f"number.{PREFIX}_power_elwa_2", id="power"),
+        pytest.param(f"number.{PREFIX}_pid_power_elwa_2", id="pid_power"),
+    ],
+)
+async def test_power_controls_have_watt_unit(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, entity_id: str
+) -> None:
+    """Power controls report W, as their power device class requires (#63)."""
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == UnitOfPower.WATT
 
 
 async def test_encryption_sensor_reports_mode(

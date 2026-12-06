@@ -3,6 +3,9 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
+## v1.7.12
+- Fixed: the "Power" and "PID Power" controls now have the unit W; Home Assistant warned about the missing unit (#63).
+
 ## v1.7.11
 - Fixed: energy sensors no longer report 0 after a restart (#61).
 

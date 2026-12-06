@@ -4,6 +4,15 @@ Detailed, technical changelog for developers. End-user-facing release notes live
 in [`changelog.md`](changelog.md) as concise one-liners; this file keeps the full
 rationale and implementation detail for each release.
 
+## v1.7.12
+
+### The power controls declare W
+`MpvPowerControl` (and `MpvPidPowerControl`, which inherits it) set
+`NumberDeviceClass.POWER` without a native unit since the initial commit.
+Recent cores warn once per entity that `None` is not a valid unit for the
+power device class and say it stops working in 2027.5 (#63). The class now
+sets `UnitOfPower.WATT`, the unit the device takes in `control.html`.
+
 ## v1.7.11
 
 ### The energy counters keep their value across a restart
