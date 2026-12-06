@@ -414,3 +414,68 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={"name": entry.title},
         )
+
+    async def async_step_reconfigure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Change the host(s) and the password of an entry."""
+        entry = self._get_reconfigure_entry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            hosts = list(
+                dict.fromkeys(
+                    host.strip()
+                    for host in user_input[CONF_HOSTS].split(",")
+                    if host.strip()
+                )
+            )
+            password = user_input.get(CONF_PASSWORD) or entry.data.get(CONF_PASSWORD)
+            serials: dict[str, str] = {}
+            needs_password = False
+            for host in hosts:
+                probe = await self._check_host(host)
+                if not probe.reachable or probe.serial is None:
+                    errors[CONF_HOSTS] = "could_not_connect"
+                    break
+                if probe.auth_required:
+                    needs_password = True
+                    if (
+                        not password
+                        or not (await self._verify_password(host, password))[0]
+                    ):
+                        errors["base"] = "invalid_auth"
+                        break
+                serials[probe.serial] = host
+            if not hosts:
+                errors[CONF_HOSTS] = "could_not_connect"
+            if not errors:
+                # Only the entry's own devices: no silent switch to another one.
+                if any(known_host(self.hass, entry, s) is None for s in serials):
+                    return self.async_abort(reason="unique_id_mismatch")
+                data = {
+                    **entry.data,
+                    DEV_IP: hosts[0],
+                    CONF_HOSTS: hosts,
+                    CONF_SERIALS: serials,
+                }
+                data.pop(CONF_PASSWORD, None)
+                if needs_password:
+                    data[CONF_PASSWORD] = password
+                return self.async_update_reload_and_abort(
+                    entry, unique_id=next(iter(serials)), data=data
+                )
+
+        schema = vol.Schema(
+            {
+                vol.Required(
+                    CONF_HOSTS, default=", ".join(entry.data.get(CONF_HOSTS, []))
+                ): str,
+                vol.Optional(CONF_PASSWORD): str,
+            }
+        )
+        return self.async_show_form(
+            step_id="reconfigure",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"name": entry.title},
+        )

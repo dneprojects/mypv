@@ -26,6 +26,14 @@
         "data": {
           "password": "Password"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure {name}",
+        "description": "Change the address and the password. Several devices of one entry are separated by commas. Leave the password empty to keep the stored one.",
+        "data": {
+          "conf_hosts": "IP address(es)",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -37,7 +45,9 @@
     "abort": {
       "already_configured": "Device is already configured",
       "cannot_connect": "Failed to connect to the device",
-      "reauth_successful": "Re-authentication was successful"
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Re-configuration was successful",
+      "unique_id_mismatch": "This is a different myPV device. Add it as a new device instead."
     }
   },
   "entity": {

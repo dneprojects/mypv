@@ -26,6 +26,14 @@
         "data": {
           "password": "Passwort"
         }
+      },
+      "reconfigure": {
+        "title": "{name} neu konfigurieren",
+        "description": "Adresse und Passwort ändern. Mehrere Geräte eines Eintrags werden durch Kommas getrennt. Ein leeres Passwort behält das gespeicherte.",
+        "data": {
+          "conf_hosts": "IP-Adresse(n)",
+          "password": "Passwort"
+        }
       }
     },
     "error": {
@@ -37,7 +45,9 @@
     "abort": {
       "already_configured": "Gerät ist bereits konfiguriert",
       "cannot_connect": "Verbindung zum Gerät fehlgeschlagen",
-      "reauth_successful": "Die erneute Authentifizierung war erfolgreich"
+      "reauth_successful": "Die erneute Authentifizierung war erfolgreich",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich",
+      "unique_id_mismatch": "Das ist ein anderes myPV-Gerät. Bitte als neues Gerät hinzufügen."
     }
   },
   "entity": {
