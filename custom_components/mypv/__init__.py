@@ -10,14 +10,14 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntry
 from homeassistant.helpers.service import async_extract_entity_ids
 from homeassistant.helpers.typing import ConfigType
 
 from .communicate import MypvCommunicator
-from .connection import MyPVConnectionError
-from .const import COMM_HUB, DEV_IP, DOMAIN
+from .connection import MyPVAuthenticationError, MyPVConnectionError, create_connection
+from .const import COMM_HUB, CONF_HOSTS, CONF_SERIALS, DEV_IP, DOMAIN
 from .discovery import async_discover_mypv_devices
 
 _LOGGER = logging.getLogger(__name__)
@@ -64,6 +64,76 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+async def _probe_serial(host: str) -> str | None:
+    """Read the serial number from ``mypv_dev.jsn``, served over HTTP in every mode."""
+    connection = create_connection(host)
+    try:
+        if not await connection.open() or not connection.mypv_dev:
+            return None
+        serial = connection.mypv_dev.get("sn")
+    except MyPVAuthenticationError, MyPVConnectionError:
+        return None
+    finally:
+        await connection.close()
+    return str(serial) if serial else None
+
+
+async def _first_serial(hass: HomeAssistant, entry: ConfigEntry) -> str | None:
+    """Return the serial number of the entry's first host."""
+    hosts: list[str] = entry.data.get(CONF_HOSTS, [])
+    if not hosts:
+        return None
+    serials = [
+        identifier
+        for device in dr.async_entries_for_config_entry(
+            dr.async_get(hass), entry.entry_id
+        )
+        for domain, identifier in device.identifiers
+        if domain == DOMAIN
+    ]
+    if len(hosts) == 1 and len(serials) == 1:
+        return serials[0]
+    return await _probe_serial(hosts[0])
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Migrate the unique id from ``mypv_<ip>`` to the serial number."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        serial = await _first_serial(hass, entry)
+        if serial is None:
+            # Retried at the next start: the minor version stays.
+            _LOGGER.warning(
+                "Cannot read the serial number for %s, keeping unique id %s",
+                entry.title,
+                entry.unique_id,
+            )
+            return True
+        other = hass.config_entries.async_entry_for_domain_unique_id(DOMAIN, serial)
+        if other is not None and other.entry_id != entry.entry_id:
+            _LOGGER.warning(
+                "%s and %s are the same myPV device %s; remove one of them",
+                entry.title,
+                other.title,
+                serial,
+            )
+            return True
+        hass.config_entries.async_update_entry(
+            entry,
+            unique_id=serial,
+            data={
+                **entry.data,
+                CONF_SERIALS: {
+                    **entry.data.get(CONF_SERIALS, {}),
+                    serial: entry.data[CONF_HOSTS][0],
+                },
+            },
+            minor_version=2,
+        )
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up myPV from a config entry."""
 
@@ -100,6 +170,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         raise ConfigEntryNotReady(f"No myPV device responded at {entry.data[DEV_IP]}")
 
     await comm.async_config_entry_first_refresh()
+
+    # Remember where each device is, so a rediscovery can tell which one moved.
+    serials = {
+        **entry.data.get(CONF_SERIALS, {}),
+        **{device.serial_number: device.ip for device in comm.devices},
+    }
+    if serials != entry.data.get(CONF_SERIALS):
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_SERIALS: serials}
+        )
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {COMM_HUB: comm}
 

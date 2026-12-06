@@ -23,10 +23,18 @@ from custom_components.mypv.connection import (
     MyPVAuthenticationError,
     MyPVConnectionError,
 )
-from custom_components.mypv.const import CONF_HOSTS, DEV_IP, DOMAIN
+from custom_components.mypv.const import CONF_HOSTS, CONF_SERIALS, DEV_IP, DOMAIN
 from homeassistant.core import HomeAssistant
 
-from .const import CONTROL_HTML, DATA_JSN, MOCK_IP, MOCK_NAME, MYPV_DEV_JSN, SETUP_JSN
+from .const import (
+    CONTROL_HTML,
+    DATA_JSN,
+    MOCK_IP,
+    MOCK_NAME,
+    MOCK_SERIAL,
+    MYPV_DEV_JSN,
+    SETUP_JSN,
+)
 
 
 @dataclass
@@ -261,8 +269,13 @@ def mock_config_entry() -> MockConfigEntry:
     return MockConfigEntry(
         domain=DOMAIN,
         title=f"{MOCK_NAME} ({MOCK_IP})",
-        unique_id=f"mypv_{MOCK_IP}",
-        data={DEV_IP: MOCK_IP, CONF_HOSTS: [MOCK_IP]},
+        unique_id=MOCK_SERIAL,
+        minor_version=2,
+        data={
+            DEV_IP: MOCK_IP,
+            CONF_HOSTS: [MOCK_IP],
+            CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
+        },
     )
 
 
@@ -284,6 +297,7 @@ def mock_device() -> Generator[FakeWorld]:
             "custom_components.mypv.config_flow.create_connection",
             side_effect=world.make,
         ),
+        patch("custom_components.mypv.create_connection", side_effect=world.make),
     ):
         yield world
 

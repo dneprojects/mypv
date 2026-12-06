@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.mypv.const import CONF_HOSTS, DEV_IP, DOMAIN
+from custom_components.mypv.const import CONF_HOSTS, CONF_SERIALS, DEV_IP, DOMAIN
 from homeassistant.config_entries import SOURCE_DHCP, SOURCE_DISCOVERY, SOURCE_USER
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
@@ -12,7 +12,7 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .conftest import FakeWorld
-from .const import MOCK_IP, MOCK_MODEL
+from .const import MOCK_IP, MOCK_MODEL, MOCK_SERIAL
 
 
 async def test_user_flow_success(
@@ -34,8 +34,12 @@ async def test_user_flow_success(
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == f"{MOCK_MODEL} ({MOCK_IP})"
-    assert result["data"] == {DEV_IP: MOCK_IP, CONF_HOSTS: [MOCK_IP]}
-    assert result["result"].unique_id == f"mypv_{MOCK_IP}"
+    assert result["data"] == {
+        DEV_IP: MOCK_IP,
+        CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
+    }
+    assert result["result"].unique_id == MOCK_SERIAL
     assert len(mock_setup_entry.mock_calls) == 1
 
 
@@ -74,6 +78,7 @@ async def test_user_flow_new_firmware_always_asks_password(
     assert result["data"] == {
         DEV_IP: MOCK_IP,
         CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
         CONF_PASSWORD: "devicekey",
     }
 
@@ -162,6 +167,7 @@ async def test_user_flow_locked_device_requires_password(
     assert result["data"] == {
         DEV_IP: MOCK_IP,
         CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
         CONF_PASSWORD: "devicekey",
     }
 
@@ -205,6 +211,7 @@ async def test_user_flow_requires_password(
     assert result["data"] == {
         DEV_IP: MOCK_IP,
         CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
         CONF_PASSWORD: "secret",
     }
 
@@ -267,8 +274,12 @@ async def test_dhcp_discovery_flow(
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {DEV_IP: MOCK_IP, CONF_HOSTS: [MOCK_IP]}
-    assert result["result"].unique_id == f"mypv_{MOCK_IP}"
+    assert result["data"] == {
+        DEV_IP: MOCK_IP,
+        CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
+    }
+    assert result["result"].unique_id == MOCK_SERIAL
 
 
 async def test_discovery_flow(
@@ -287,7 +298,11 @@ async def test_discovery_flow(
     await hass.async_block_till_done()
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {DEV_IP: MOCK_IP, CONF_HOSTS: [MOCK_IP]}
+    assert result["data"] == {
+        DEV_IP: MOCK_IP,
+        CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
+    }
 
 
 async def test_discovery_cannot_connect(
@@ -375,7 +390,11 @@ async def test_user_flow_with_discovered_devices(
     )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {DEV_IP: MOCK_IP, CONF_HOSTS: [MOCK_IP]}
+    assert result["data"] == {
+        DEV_IP: MOCK_IP,
+        CONF_HOSTS: [MOCK_IP],
+        CONF_SERIALS: {MOCK_SERIAL: MOCK_IP},
+    }
 
 
 async def test_user_flow_unnamed_device(

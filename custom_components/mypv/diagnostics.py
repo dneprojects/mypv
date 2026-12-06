@@ -32,6 +32,7 @@ _SENSITIVE_PARTS = frozenset(
         "secret",
         "serial",
         "serialno",
+        "serials",
         "sn",
         "ssid",
         "token",

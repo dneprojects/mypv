@@ -17,6 +17,8 @@ COMM_HUB = "mpv_comm"
 
 CONF_HOSTS = "conf_hosts"
 DEV_IP = "dev_ip"
+# Serial number -> host of every device of an entry; finds a device that moved.
+CONF_SERIALS = "serials"
 
 
 class MpvDescription(NamedTuple):

@@ -1,35 +1,84 @@
 """Config flow for ELWA myPV integration."""
 
 from collections.abc import Mapping
-from typing import Any
+import logging
+from typing import Any, NamedTuple
 
 import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import AbortFlow
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .connection import MyPVAuthenticationError, MyPVConnectionError, create_connection
-from .const import CONF_HOSTS, DEV_IP, DOMAIN
+from .const import CONF_HOSTS, CONF_SERIALS, DEV_IP, DOMAIN
 from .discovery import async_discover_mypv_devices
+
+_LOGGER = logging.getLogger(__name__)
 
 
 @callback
 def mypv_entries(hass: HomeAssistant) -> list[str]:
-    """Return the hosts for the domain."""
-    try:
-        hosts: list[str] = hass.config_entries.async_entries(DOMAIN)[0].data[CONF_HOSTS]
-    except IndexError, KeyError:
-        # Return empty list on failure
-        return []
-    return hosts
+    """Return the hosts of all entries of the domain."""
+    return [
+        host
+        for entry in hass.config_entries.async_entries(DOMAIN)
+        for host in entry.data.get(CONF_HOSTS, [])
+    ]
+
+
+@callback
+def known_host(
+    hass: HomeAssistant, entry: config_entries.ConfigEntry, serial: str
+) -> str | None:
+    """Return the host the entry stores for this serial number, if it has it."""
+    if (host := entry.data.get(CONF_SERIALS, {}).get(serial)) is not None:
+        return str(host)
+    hosts: list[str] = entry.data.get(CONF_HOSTS, [])
+    if not hosts:
+        return None
+    if entry.unique_id == serial:
+        return hosts[0]
+    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, serial)})
+    if device is not None and entry.entry_id in device.config_entries:
+        # Without a stored map only a single-host entry tells which host it was.
+        return hosts[0] if len(hosts) == 1 else None
+    return None
+
+
+def moved_data(
+    data: Mapping[str, Any], serial: str, old: str, new: str
+) -> dict[str, Any]:
+    """Return entry data with the device ``serial`` moved from ``old`` to ``new``."""
+    hosts = [new if host == old else host for host in data.get(CONF_HOSTS, [])]
+    return {
+        **data,
+        DEV_IP: new if data.get(DEV_IP) == old else data.get(DEV_IP),
+        CONF_HOSTS: hosts,
+        CONF_SERIALS: {**data.get(CONF_SERIALS, {}), serial: new},
+    }
+
+
+class _Probe(NamedTuple):
+    """Result of probing a host."""
+
+    reachable: bool
+    hosts: list[str]
+    name: str
+    auth_required: bool
+    serial: str | None
 
 
 class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """ELWA myPV config flow."""
 
     VERSION = 1
+    # 1.2: the unique id is the serial number of the first host.
+    MINOR_VERSION = 2
     CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_POLL
 
     def __init__(self) -> None:
@@ -43,15 +92,14 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._pending_hosts: list[str] = []
         self._pending_title: str = ""
         self._pending_name: str | None = None
+        self._pending_serial: str | None = None
 
     def _all_hosts_in_configuration_exist(self, ip_list: list[str]) -> bool:
         """Return True if all hosts found already exist in configuration."""
         return all(ip in mypv_entries(self.hass) for ip in ip_list)
 
-    async def _check_host(self, dev_ip: str) -> tuple[bool, list[str], str, bool]:
+    async def _check_host(self, dev_ip: str) -> _Probe:
         """Check a myPV device and detect its transport.
-
-        Returns ``(reachable, host_list, device_name, auth_required)``.
 
         HTTPS is tried first. A working HTTPS connection means new firmware, and
         new firmware always has a login password (it cannot be removed, only
@@ -63,20 +111,24 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """
         https = create_connection(dev_ip, None, use_https=True)
         if await self._try_open(https):
-            name = self._device_name(https)
+            probe = _Probe(
+                True, [dev_ip], self._device_name(https), True, self._serial(https)
+            )
             await https.close()
-            return True, [dev_ip], name, True
+            return probe
         await https.close()
 
         # No HTTPS server: old firmware. Use plain HTTP for the whole exchange.
         http = create_connection(dev_ip, None)
         if await self._try_open(http):
-            name = self._device_name(http)
+            probe = _Probe(
+                True, [dev_ip], self._device_name(http), False, self._serial(http)
+            )
             await http.close()
-            return True, [dev_ip], name, False
+            return probe
         await http.close()
 
-        return False, [], "myPV", False
+        return _Probe(False, [], "myPV", False, None)
 
     @staticmethod
     async def _try_open(connection: Any) -> bool:
@@ -91,6 +143,12 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Return the device name from a probed connection."""
         dev = connection.mypv_dev
         return str(dev.get("device", "myPV")) if dev else "myPV"
+
+    @staticmethod
+    def _serial(connection: Any) -> str | None:
+        """Return the serial number from a probed connection."""
+        dev = connection.mypv_dev
+        return str(dev["sn"]) if dev and dev.get("sn") else None
 
     async def _verify_password(self, dev_ip: str, password: str) -> tuple[bool, str]:
         """Verify a password against the device. Returns ``(ok, device_name)``."""
@@ -112,14 +170,23 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             DEV_IP: self._pending_ip,
             CONF_HOSTS: self._pending_hosts,
         }
+        if self._pending_serial:
+            data[CONF_SERIALS] = {self._pending_serial: self._pending_ip}
         if password:
             data[CONF_PASSWORD] = password
         return data
 
     async def _create_or_auth(
-        self, dev_ip: str, hosts: list[str], title: str, name: str, auth_required: bool
+        self,
+        dev_ip: str,
+        hosts: list[str],
+        title: str,
+        name: str,
+        auth_required: bool,
+        serial: str | None,
     ) -> config_entries.ConfigFlowResult:
         """Create the entry, or route to the password step if auth is needed."""
+        self._pending_serial = serial
         self._pending_ip = dev_ip
         self._pending_hosts = hosts
         self._pending_title = title
@@ -128,46 +195,66 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return await self.async_step_password()
         return self.async_create_entry(title=title, data=self._entry_data())
 
+    @callback
+    def _abort_if_known(self, serial: str | None, dev_ip: str) -> None:
+        """Abort for a configured device, storing its new address if it moved."""
+        for entry in self._async_current_entries(include_ignore=False):
+            old = known_host(self.hass, entry, serial) if serial else None
+            if serial and old is not None and old != dev_ip:
+                _LOGGER.info("myPV %s moved from %s to %s", serial, old, dev_ip)
+                self.hass.config_entries.async_update_entry(
+                    entry, data=moved_data(entry.data, serial, old, dev_ip)
+                )
+                if entry.state in (
+                    config_entries.ConfigEntryState.LOADED,
+                    config_entries.ConfigEntryState.SETUP_RETRY,
+                ):
+                    self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            if old is not None or dev_ip in entry.data.get(CONF_HOSTS, []):
+                raise AbortFlow("already_configured")
+        # Catches an ignored device.
+        self._abort_if_unique_id_configured()
+
+    async def _async_step_discovered(
+        self, dev_ip: str, display_name: str | None = None
+    ) -> config_entries.ConfigFlowResult:
+        """Handle a device found by DHCP, zeroconf or the UDP scan."""
+        probe = await self._check_host(dev_ip)
+        if not probe.reachable:
+            return self.async_abort(reason="cannot_connect")
+
+        if probe.serial is not None:
+            await self.async_set_unique_id(probe.serial)
+        self._abort_if_known(probe.serial, dev_ip)
+
+        name = display_name or probe.name
+        self._discovery_ip = dev_ip
+        self._discovery_name = name
+        self._pending_serial = probe.serial
+        self.context["title_placeholders"] = {"name": f"{name} ({dev_ip})"}
+
+        return await self.async_step_confirm()
+
     async def async_step_dhcp(
         self, discovery_info: DhcpServiceInfo
     ) -> config_entries.ConfigFlowResult:
         """Handle discovery via dhcp."""
-        dev_ip = discovery_info.ip
+        return await self._async_step_discovered(discovery_info.ip)
 
-        can_connect, _ips_found, fetched_name, _auth = await self._check_host(dev_ip)
-        if not can_connect:
-            return self.async_abort(reason="cannot_connect")
-
-        await self.async_set_unique_id(f"mypv_{dev_ip}")
-        self._abort_if_unique_id_configured()
-
-        self._discovery_ip = dev_ip
-        self._discovery_name = fetched_name
-        self.context["title_placeholders"] = {"name": f"{fetched_name} ({dev_ip})"}
-
-        return await self.async_step_confirm()
+    async def async_step_zeroconf(
+        self, discovery_info: ZeroconfServiceInfo
+    ) -> config_entries.ConfigFlowResult:
+        """Handle discovery via zeroconf."""
+        return await self._async_step_discovered(str(discovery_info.ip_address))
 
     async def async_step_discovery(
         self, discovery_info: dict[str, Any]
     ) -> config_entries.ConfigFlowResult:
         """Handle discovery triggered by background scanner."""
-        dev_ip = discovery_info["ip"]
         dev_host = discovery_info.get("host", "myPV")
-
-        can_connect, _ips_found, fetched_name, _auth = await self._check_host(dev_ip)
-        if not can_connect:
-            return self.async_abort(reason="cannot_connect")
-
-        await self.async_set_unique_id(f"mypv_{dev_ip}")
-        self._abort_if_unique_id_configured()
-
-        display_name = dev_host if dev_host != "myPV" else fetched_name
-
-        self._discovery_ip = dev_ip
-        self._discovery_name = display_name
-        self.context["title_placeholders"] = {"name": f"{display_name} ({dev_ip})"}
-
-        return await self.async_step_confirm()
+        return await self._async_step_discovered(
+            discovery_info["ip"], dev_host if dev_host != "myPV" else None
+        )
 
     async def async_step_confirm(
         self, user_input: dict[str, Any] | None = None
@@ -177,11 +264,13 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             assert self._discovery_ip is not None
 
-            can_connect, ips_found, _, auth_required = await self._check_host(
-                self._discovery_ip
-            )
-            if not can_connect:
+            probe = await self._check_host(self._discovery_ip)
+            if not probe.reachable:
                 return self.async_abort(reason="cannot_connect")
+            if probe.serial != self._pending_serial and probe.serial is not None:
+                # Another device took over the address since the discovery.
+                await self.async_set_unique_id(probe.serial, raise_on_progress=False)
+                self._abort_if_known(probe.serial, self._discovery_ip)
 
             final_title = (
                 f"{self._discovery_name} ({self._discovery_ip})"
@@ -190,10 +279,11 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             )
             return await self._create_or_auth(
                 self._discovery_ip,
-                ips_found,
+                probe.hosts,
                 final_title,
                 self._discovery_name or "myPV",
-                auth_required,
+                probe.auth_required,
+                probe.serial,
             )
 
         return self.async_show_form(
@@ -220,18 +310,18 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             dev_ip = user_input[DEV_IP]
-            (
-                can_connect,
-                ips_found,
-                fetched_name,
-                auth_required,
-            ) = await self._check_host(dev_ip)
+            probe = await self._check_host(dev_ip)
+            ips_found, fetched_name = probe.hosts, probe.name
 
-            if can_connect:
+            if probe.reachable:
                 if self._all_hosts_in_configuration_exist(ips_found):
                     self._errors[DEV_IP] = "host_exists"
                 else:
-                    await self.async_set_unique_id(f"mypv_{dev_ip}")
+                    if probe.serial is not None:
+                        await self.async_set_unique_id(
+                            probe.serial, raise_on_progress=False
+                        )
+                        self._abort_if_known(probe.serial, dev_ip)
                     if fetched_name and fetched_name != "myPV":
                         display_name = fetched_name
                     else:
@@ -242,7 +332,12 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         else f"myPV ({dev_ip})"
                     )
                     return await self._create_or_auth(
-                        dev_ip, ips_found, final_title, display_name, auth_required
+                        dev_ip,
+                        ips_found,
+                        final_title,
+                        display_name,
+                        probe.auth_required,
+                        probe.serial,
                     )
             else:
                 self._errors[DEV_IP] = "could_not_connect"
