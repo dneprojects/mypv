@@ -30,6 +30,9 @@ ENTITY_STRINGS = json.loads(
     Path("custom_components/mypv/strings.json").read_text(encoding="utf-8")
 )["entity"]
 
+# Platforms whose entity is named after the device.
+MAIN_FEATURES = ("climate", "water_heater")
+
 MODELS = [
     pytest.param(MYPV_DEV_JSN, DATA_JSN, SETUP_JSN, id="elwa2"),
     pytest.param(MYPV_DEV_9S, DATA_9S, SETUP_9S, id="acthor9s"),
@@ -70,6 +73,10 @@ async def test_translation_coverage(
 
     for registry_entry in entries:
         platform = registry_entry.entity_id.split(".")[0]
+        if platform in MAIN_FEATURES:
+            # The device's main feature takes the device name.
+            assert registry_entry.original_name is None
+            continue
         translation_key = registry_entry.translation_key
         assert translation_key, f"{registry_entry.entity_id} has no translation_key"
 

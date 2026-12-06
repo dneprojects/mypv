@@ -12,6 +12,7 @@ from homeassistant.components.number import NumberEntity
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.water_heater import WaterHeaterEntity
 from homeassistant.const import UnitOfTime
 from homeassistant.helpers import device_registry as dr
 from homeassistant.util import dt as dt_util
@@ -34,6 +35,7 @@ from .sensor import (
 )
 from .switch import MpvHttpSwitch, MpvSetupSwitch
 from .update import supports_remote_install
+from .water_heater import MpvWaterHeater, has_hot_water
 
 if TYPE_CHECKING:
     from .communicate import MypvCommunicator
@@ -93,6 +95,7 @@ class MpyDevice:
         self.switches: list[SwitchEntity] = []
         self.selects: list[SelectEntity] = []
         self.climates: list[ClimateEntity] = []
+        self.water_heaters: list[WaterHeaterEntity] = []
         self.energy_sensors: list[MpvEnergySensor] = []
         self.state_dict: dict[str, str] = {}
         self.pid_power: float = 0
@@ -211,6 +214,8 @@ class MpyDevice:
         self.buttons.append(MpvRebootButton(self))
         if has_space_heating(self.setup, self.data):
             self.climates.append(MpvClimate(self))
+        if has_hot_water(self.setup, self.data):
+            self.water_heaters.append(MpvWaterHeater(self))
 
         if self.model != "Solthor":
             self.switches.append(MpvHttpSwitch(self, "ctrl"))

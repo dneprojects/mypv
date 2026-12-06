@@ -62,6 +62,15 @@ target `rh1_target`/10 (written x10 via `set_number`), HEAT/OFF via `devmode`
 reports no range. `_attr_name = None`, unique id `{serial}_climate`. A
 rejected write raises `setup_write_failed` and keeps the old value.
 
+### Water heater
+Like core `water_heater.py`: created when `mainmode != 6` and both
+`ww1target` and `temp1` are reported (core's primary mode HOT_WATER). Target
+`ww1target` uses the number entity's `SETUP_NUMBERS` spec (x10, 40-80 °C,
+step 1); the library declares divider 10 too. On/off via `devmode`; state is
+`on`/`off`, no operation modes, boost not mapped. `_attr_name = None` as the
+climate entity, unique id `{serial}_water_heater`. The individual entities
+stay. The translation coverage test skips the two device-named platforms.
+
 ## v1.7.12
 
 ### The power controls declare W
