@@ -96,6 +96,33 @@ def test_update_percentage_only_while_downloading() -> None:
 
 
 @pytest.mark.parametrize(
+    ("model", "data", "percentage"),
+    [
+        pytest.param("AC-THOR", {"upd_state": 3, "upd_pct": 17}, 17, id="upd_pct"),
+        pytest.param(
+            "AC-THOR",
+            {"upd_state": 3, "upd_percentage": 42, "upd_pct": 17},
+            42,
+            id="upd_percentage_first",
+        ),
+        pytest.param(
+            "Solthor", {"upd_state": 5, "upd_percentage": 30}, 30, id="solthor_dl"
+        ),
+        pytest.param(
+            "Solthor", {"upd_state": 2, "upd_percentage": 30}, None, id="solthor_avail"
+        ),
+    ],
+)
+def test_update_percentage_keys_and_solthor_offset(
+    model: str, data: dict[str, Any], percentage: int | None
+) -> None:
+    """``upd_pct`` is the fallback; Solthor download states are offset by one."""
+    entity = _update(data)
+    entity.device.model = model
+    assert entity.update_percentage == percentage
+
+
+@pytest.mark.parametrize(
     ("version", "supported"),
     [
         ("e0002500", True),  # the AC ELWA 2 this was captured from
@@ -129,8 +156,16 @@ def test_remote_install_gate_by_series(version: str | None, supported: bool) -> 
         # (issue #52) -- requiring the percentage locked this family out.
         ({"fwversion": "a0022401", "upd_files_left": 0}, True),
         ({"fwversion": "a0022401"}, False),
+        # AC.THOR percent key as the my-PV library reads it.
+        ({"fwversion": "a0022401", "upd_pct": 0}, True),
     ],
-    ids=["elwa_bare", "elwa_percentage", "acthor_files_left", "acthor_bare"],
+    ids=[
+        "elwa_bare",
+        "elwa_percentage",
+        "acthor_files_left",
+        "acthor_bare",
+        "acthor_upd_pct",
+    ],
 )
 def test_remote_install_needs_a_progress_indicator(
     data: dict[str, Any], supported: bool
@@ -262,6 +297,29 @@ async def test_install_times_out(monkeypatch: pytest.MonkeyPatch) -> None:
         await entity.async_install(None, False)
 
     assert entity._installing is False
+
+
+@pytest.mark.parametrize(
+    ("start", "script"),
+    [
+        pytest.param(1, {"firmware_download": [3, 99]}, id="download"),
+        pytest.param(10, {"firmware_update": [10, 99]}, id="install"),
+    ],
+)
+async def test_install_stops_when_the_device_reports_failure(
+    monkeypatch: pytest.MonkeyPatch, start: int, script: dict[str, list[int]]
+) -> None:
+    """``upd_state`` 99 raises at once instead of waiting for the timeout."""
+    monkeypatch.setattr(update_module, "_POLL_INTERVAL", 0)
+    comm = _FakeComm(_FakeDevice({}), script)
+    entity = _update({"upd_state": start}, comm)
+
+    with pytest.raises(HomeAssistantError) as err:
+        await entity.async_install(None, False)
+
+    assert err.value.translation_key == "firmware_update_failed"
+    assert entity._installing is False
+    assert entity.in_progress is False
 
 
 async def test_install_on_old_firmware_raises() -> None:

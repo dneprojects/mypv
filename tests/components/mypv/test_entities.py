@@ -6,7 +6,8 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache_with_extra_data,
 )
 
-from custom_components.mypv.const import CONF_HOSTS, DEV_IP, DOMAIN
+from custom_components.mypv.const import COMM_HUB, CONF_HOSTS, DEV_IP, DOMAIN
+from custom_components.mypv.sensor import MpvUpdateSensor
 from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -289,3 +290,14 @@ async def test_energy_counter_restored_without_a_zero(
     assert states
     assert float(states[0]) == 492.09
     assert all(float(state) != 0 for state in states)
+
+
+async def test_update_state_sensor_reports_failure(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """``upd_state`` 99 is shown as a failed update."""
+    device = hass.data[DOMAIN][setup_integration.entry_id][COMM_HUB].devices[0]
+    sensor = next(s for s in device.sensors if isinstance(s, MpvUpdateSensor))
+    device.data["upd_state"] = 99
+    assert sensor.native_value == "update_failed"
+    assert "update_failed" in sensor.options

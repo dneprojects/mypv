@@ -41,11 +41,13 @@ _IN_PROGRESS_STATES_SOLTHOR = (3, 4, 5, 7)
 
 # Update states that carry a download percentage.
 _DOWNLOADING_STATES = (2, 3, 4)
+_DOWNLOADING_STATES_SOLTHOR = (3, 4, 5)
 
 # Control unit update states relevant to an installation.
 _STATE_IDLE = 0
 _STATE_AVAILABLE = 1
 _STATE_DOWNLOADED = 10
+_STATE_FAILED = 99
 
 # Control unit firmware from which the device accepts ``firmware_download`` /
 # ``firmware_update``; below it, new firmware has to be installed from the
@@ -62,7 +64,8 @@ _INSTALL_MIN_FW: dict[str, int] = {"a": 20000, "e": 2500}
 # a version number alone cannot be compared across series. Which one appears
 # depends on the family: an AC ELWA 2 counts percent, an AC.THOR counts the
 # files still to fetch (reported for a0022401, issue #52).
-_PROGRESS_KEY = "upd_percentage"
+# Percent keys in order of preference; the my-PV library reads ``upd_pct`` on AC.THOR.
+_PROGRESS_KEYS = ("upd_percentage", "upd_pct")
 _FILES_LEFT_KEY = "upd_files_left"
 
 # How long to wait for the download and for the installation, and how often to
@@ -81,7 +84,7 @@ def supports_remote_install(data: dict[str, Any]) -> bool:
     minimum = _INSTALL_MIN_FW.get(series)
     if minimum is None or not digits.isdigit() or int(digits) < minimum:
         return False
-    return _PROGRESS_KEY in data or _FILES_LEFT_KEY in data
+    return any(key in data for key in (*_PROGRESS_KEYS, _FILES_LEFT_KEY))
 
 
 async def async_setup_entry(
@@ -162,12 +165,18 @@ class MpvFwUpdate(MpvEntity, UpdateEntity):
     @property
     def update_percentage(self) -> int | None:
         """Return the download progress, if the device is downloading."""
-        if self._update_state() not in _DOWNLOADING_STATES:
+        states = (
+            _DOWNLOADING_STATES_SOLTHOR
+            if self.device.model == "Solthor"
+            else _DOWNLOADING_STATES
+        )
+        if self._update_state() not in states:
             return None
-        percentage = self.device.data.get(_PROGRESS_KEY)
-        if not isinstance(percentage, (int, float)):
-            return None
-        return int(percentage)
+        for key in _PROGRESS_KEYS:
+            percentage = self.device.data.get(key)
+            if isinstance(percentage, (int, float)):
+                return int(percentage)
+        return None
 
     def _update_state(self) -> int | None:
         """Return the update state as an int, or None if it is unusable."""
@@ -221,7 +230,12 @@ class MpvFwUpdate(MpvEntity, UpdateEntity):
         """Poll the device until it reports ``state``."""
         try:
             async with asyncio.timeout(_STEP_TIMEOUT):
-                while self._update_state() != state:
+                while (current := self._update_state()) != state:
+                    if current == _STATE_FAILED:
+                        raise HomeAssistantError(
+                            translation_domain=DOMAIN,
+                            translation_key="firmware_update_failed",
+                        )
                     await asyncio.sleep(_POLL_INTERVAL)
                     # A failing refresh is swallowed by the coordinator, which
                     # is what we want while the device is rebooting.

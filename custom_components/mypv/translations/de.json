@@ -160,7 +160,8 @@
           "download_started_other": "Download gestartet (sonstige)",
           "download_interrupted": "Download unterbrochen",
           "download_finished_waiting_for_installation": "Download abgeschlossen, wartet auf Installation",
-          "state_not_available": "Status nicht verfügbar"
+          "state_not_available": "Status nicht verfügbar",
+          "update_failed": "Update fehlgeschlagen"
         }
       },
       "boost_power": {
@@ -203,7 +204,8 @@
           "download_started_other": "Download gestartet (sonstige)",
           "download_interrupted": "Download unterbrochen",
           "download_finished_waiting_for_installation": "Download abgeschlossen, wartet auf Installation",
-          "state_not_available": "Status nicht verfügbar"
+          "state_not_available": "Status nicht verfügbar",
+          "update_failed": "Update fehlgeschlagen"
         }
       },
       "current_l1": {
@@ -306,7 +308,8 @@
           "download_started_other": "Download gestartet (sonstige)",
           "download_interrupted": "Download unterbrochen",
           "download_finished_waiting_for_installation": "Download abgeschlossen, wartet auf Installation",
-          "state_not_available": "Status nicht verfügbar"
+          "state_not_available": "Status nicht verfügbar",
+          "update_failed": "Update fehlgeschlagen"
         }
       },
       "pump_pwm": {
@@ -411,6 +414,9 @@
     },
     "firmware_not_downloaded": {
       "message": "Auf dem Gerät liegt keine Firmware zur Installation bereit."
+    },
+    "firmware_update_failed": {
+      "message": "Das Gerät hat gemeldet, dass das Firmware-Update fehlgeschlagen ist."
     }
   }
 }

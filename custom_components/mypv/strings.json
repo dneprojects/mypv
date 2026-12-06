@@ -178,7 +178,8 @@
           "download_started_other": "Download started (other)",
           "new_fw_available": "New fw available",
           "no_new_fw_available": "No new fw available",
-          "state_not_available": "State not available"
+          "state_not_available": "State not available",
+          "update_failed": "Update failed"
         }
       },
       "acthor_9s": {
@@ -224,7 +225,8 @@
           "download_started_other": "Download started (other)",
           "new_fw_available": "New fw available",
           "no_new_fw_available": "No new fw available",
-          "state_not_available": "State not available"
+          "state_not_available": "State not available",
+          "update_failed": "Update failed"
         }
       },
       "current_l1": {
@@ -519,7 +521,8 @@
           "download_started_other": "Download started (other)",
           "new_fw_available": "New fw available",
           "no_new_fw_available": "No new fw available",
-          "state_not_available": "State not available"
+          "state_not_available": "State not available",
+          "update_failed": "Update failed"
         }
       },
       "pump_pwm": {
@@ -645,6 +648,9 @@
     },
     "firmware_not_downloaded": {
       "message": "The device has no firmware ready to install."
+    },
+    "firmware_update_failed": {
+      "message": "The device reported that the firmware update failed."
     }
   }
 }

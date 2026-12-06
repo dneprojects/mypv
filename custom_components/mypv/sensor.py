@@ -173,6 +173,7 @@ UPDATE_STATE_ENUM: dict[int, str] = {
     4: "Download started (other)",
     5: "Download interrupted",
     10: "Download finished, waiting for installation",
+    99: "Update failed",
 }
 
 # http-control encryption mode (setup ``sec_level``).
