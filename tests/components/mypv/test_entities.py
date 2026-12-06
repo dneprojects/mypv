@@ -67,7 +67,7 @@ async def test_control_entities(
     assert ctrl_type is not None
     assert ctrl_type.state == "http"  # ctrl 1 -> "HTTP"
 
-    relais = hass.states.get(f"binary_sensor.{PREFIX}_relais")
+    relais = hass.states.get(f"binary_sensor.{PREFIX}_relay")
     assert relais is not None
     assert relais.state == "on"  # rel1_out 1
 
