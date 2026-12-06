@@ -72,6 +72,12 @@
       },
       "schicht": {
         "name": "Schichtung"
+      },
+      "relais": {
+        "name": "Relais"
+      },
+      "wp_flag": {
+        "name": "Wärmepumpen-Freigabe"
       }
     },
     "button": {
@@ -150,7 +156,19 @@
           "sungrow_manual": "Sungrow manuell",
           "solax_manual": "Solax manuell",
           "rct_power_manual": "RCT Power manuell",
-          "varta_manual": "Varta manuell"
+          "varta_manual": "Varta manuell",
+          "fronius_auto": "Fronius Auto",
+          "growatt_modbus_rtu": "Growatt (Modbus RTU)",
+          "http": "HTTP",
+          "huawei_modbus_rtu": "Huawei (Modbus RTU)",
+          "ime_conto_d4_modbus_mid_modbus_rtu": "IME Conto D4 Modbus MID (Modbus RTU)",
+          "modbus_tcp": "Modbus TCP",
+          "my_pv_api": "my-PV API",
+          "qcells_modbus_rtu": "Qcells (Modbus RTU)",
+          "sma_home_manager": "SMA Home Manager",
+          "solax_modbus_rtu": "Solax (Modbus RTU)",
+          "steca_auto": "Steca Auto",
+          "varta_auto": "Varta Auto"
         }
       }
     },
@@ -384,6 +402,222 @@
       },
       "volt_solar": {
         "name": "Spannung Solar"
+      },
+      "acthor_9s": {
+        "name": "Acthor 9s"
+      },
+      "dns": {
+        "name": "DNS"
+      },
+      "ecarboostctr": {
+        "name": "E-Auto Boost-Zähler"
+      },
+      "ecarstate": {
+        "name": "E-Auto Status"
+      },
+      "gateway": {
+        "name": "Gateway"
+      },
+      "ip": {
+        "name": "IP"
+      },
+      "legboostnext": {
+        "name": "Nächster Legionellen-Boost"
+      },
+      "load_nom": {
+        "name": "Nennleistung Last"
+      },
+      "load_state": {
+        "name": "Laststatus"
+      },
+      "m0bat": {
+        "name": "Zähler 0 Batterie"
+      },
+      "m0l1": {
+        "name": "Zähler 0 L1"
+      },
+      "m0l2": {
+        "name": "Zähler 0 L2"
+      },
+      "m0l3": {
+        "name": "Zähler 0 L3"
+      },
+      "m0sum": {
+        "name": "Zähler 0 Summe"
+      },
+      "m1devstate": {
+        "name": "Zähler 1 Gerätestatus"
+      },
+      "m1l1": {
+        "name": "Zähler 1 L1"
+      },
+      "m1l2": {
+        "name": "Zähler 1 L2"
+      },
+      "m1l3": {
+        "name": "Zähler 1 L3"
+      },
+      "m1sum": {
+        "name": "Zähler 1 Summe"
+      },
+      "m2devstate": {
+        "name": "Zähler 2 Gerätestatus"
+      },
+      "m2l1": {
+        "name": "Zähler 2 L1"
+      },
+      "m2l2": {
+        "name": "Zähler 2 L2"
+      },
+      "m2l3": {
+        "name": "Zähler 2 L3"
+      },
+      "m2soc": {
+        "name": "Zähler 2 Ladezustand"
+      },
+      "m2state": {
+        "name": "Zähler 2 Status"
+      },
+      "m2sum": {
+        "name": "Zähler 2 Summe"
+      },
+      "m3devstate": {
+        "name": "Zähler 3 Gerätestatus"
+      },
+      "m3l1": {
+        "name": "Zähler 3 L1"
+      },
+      "m3l2": {
+        "name": "Zähler 3 L2"
+      },
+      "m3l3": {
+        "name": "Zähler 3 L3"
+      },
+      "m3soc": {
+        "name": "Zähler 3 Ladezustand"
+      },
+      "m3sum": {
+        "name": "Zähler 3 Summe"
+      },
+      "m4devstate": {
+        "name": "Zähler 4 Gerätestatus"
+      },
+      "m4l1": {
+        "name": "Zähler 4 L1"
+      },
+      "m4l2": {
+        "name": "Zähler 4 L2"
+      },
+      "m4l3": {
+        "name": "Zähler 4 L3"
+      },
+      "m4sum": {
+        "name": "Zähler 4 Summe"
+      },
+      "meter1_id": {
+        "name": "Zähler 1 ID"
+      },
+      "meter1_ip": {
+        "name": "Zähler 1 IP"
+      },
+      "meter2_id": {
+        "name": "Zähler 2 ID"
+      },
+      "meter2_ip": {
+        "name": "Zähler 2 IP"
+      },
+      "meter3_id": {
+        "name": "Zähler 3 ID"
+      },
+      "meter3_ip": {
+        "name": "Zähler 3 IP"
+      },
+      "meter4_id": {
+        "name": "Zähler 4 ID"
+      },
+      "meter4_ip": {
+        "name": "Zähler 4 IP"
+      },
+      "meter5_id": {
+        "name": "Zähler 5 ID"
+      },
+      "meter5_ip": {
+        "name": "Zähler 5 IP"
+      },
+      "meter6_id": {
+        "name": "Zähler 6 ID"
+      },
+      "meter6_ip": {
+        "name": "Zähler 6 IP"
+      },
+      "mss10": {
+        "name": "Multimode-Slave 10 Status"
+      },
+      "mss11": {
+        "name": "Multimode-Slave 11 Status"
+      },
+      "mss2": {
+        "name": "Multimode-Slave 2 Status"
+      },
+      "mss3": {
+        "name": "Multimode-Slave 3 Status"
+      },
+      "mss4": {
+        "name": "Multimode-Slave 4 Status"
+      },
+      "mss5": {
+        "name": "Multimode-Slave 5 Status"
+      },
+      "mss6": {
+        "name": "Multimode-Slave 6 Status"
+      },
+      "mss7": {
+        "name": "Multimode-Slave 7 Status"
+      },
+      "mss8": {
+        "name": "Multimode-Slave 8 Status"
+      },
+      "mss9": {
+        "name": "Multimode-Slave 9 Status"
+      },
+      "power1_grid": {
+        "name": "Netzleistung 1"
+      },
+      "power1_solar": {
+        "name": "Solarleistung 1"
+      },
+      "power2_grid": {
+        "name": "Netzleistung 2"
+      },
+      "power2_solar": {
+        "name": "Solarleistung 2"
+      },
+      "power3_grid": {
+        "name": "Netzleistung 3"
+      },
+      "power3_solar": {
+        "name": "Solarleistung 3"
+      },
+      "temperatur_1": {
+        "name": "Temperatur 1"
+      },
+      "temperatur_2": {
+        "name": "Temperatur 2"
+      },
+      "temperatur_3": {
+        "name": "Temperatur 3"
+      },
+      "temperatur_4": {
+        "name": "Temperatur 4"
+      },
+      "wp_time1_ctr": {
+        "name": "Wärmepumpe Zeitfenster 1 Zähler"
+      },
+      "wp_time2_ctr": {
+        "name": "Wärmepumpe Zeitfenster 2 Zähler"
+      },
+      "wp_time3_ctr": {
+        "name": "Wärmepumpe Zeitfenster 3 Zähler"
       }
     },
     "switch": {

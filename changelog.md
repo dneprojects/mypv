@@ -14,6 +14,7 @@ User-facing release notes. For the detailed technical changelog see
 - Address and password can be changed via "Reconfigure".
 - New: climate entity for space heating (AC•THOR mode 6).
 - New: water heater entity (target temperature, on/off) in addition to the existing entities.
+- Fixed: missing German entity names.
 
 ## v1.7.12
 - Fixed: the "Power" and "PID Power" controls now have the unit W; Home Assistant warned about the missing unit (#63).
