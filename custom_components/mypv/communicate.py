@@ -10,6 +10,7 @@ without modification.
 from datetime import timedelta
 import json
 import logging
+import time
 from typing import TYPE_CHECKING, Any
 
 import aiohttp
@@ -60,6 +61,8 @@ _POLL_FAILURES_TOLERATED = 3
 # poll: ``sec_level`` selects HTTP vs HTTPS for the other endpoints, so a mode
 # change at the device makes them fail until this is read again.
 _SETUP_REFRESH_CYCLES = 12
+# How often a device is asked to look for new firmware, as core ``my_pv`` does.
+_CHECK_FWUPD_INTERVAL = 24 * 60 * 60
 
 
 class MypvCommunicator(DataUpdateCoordinator[None]):
@@ -209,6 +212,7 @@ class MypvCommunicator(DataUpdateCoordinator[None]):
         try:
             for mpv_dev in self.devices:
                 await mpv_dev.update()
+                await self.check_firmware_update(mpv_dev)
         except MyPVAuthenticationError as err:
             raise ConfigEntryAuthFailed(
                 "Authentication with myPV device failed"
@@ -268,6 +272,24 @@ class MypvCommunicator(DataUpdateCoordinator[None]):
         leave a user's own change unconfirmed for minutes.
         """
         device.setup_skip = 0
+
+    async def check_firmware_update(self, device: MpyDevice) -> None:
+        """Ask the device to look for new firmware, at most once a day.
+
+        Sent after the poll on the device's own connection, so it queues behind
+        the reads instead of competing with them; a failure is not retried
+        before the next interval and never fails the poll.
+        """
+        now = time.monotonic()
+        if now < device.next_check_fwupd or not device.supports_fw_check():
+            return
+        device.next_check_fwupd = now + _CHECK_FWUPD_INTERVAL
+        try:
+            await self._connection(device).send(_SETUP_PATH, {"check_fwupd": 1})
+        except (*_COMM_ERRORS, MyPVAuthenticationError) as err:
+            self.logger.debug(
+                "Firmware check on %s failed: %s", device.name, describe_error(err)
+            )
 
     async def state_update(self, device: MpyDevice) -> bool:
         """Update control state, backing off on failure but never giving up.

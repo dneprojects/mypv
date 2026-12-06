@@ -31,6 +31,7 @@ from .sensor import (
     MpvUpdateSensor,
 )
 from .switch import MpvHttpSwitch, MpvSetupSwitch
+from .update import supports_remote_install
 
 if TYPE_CHECKING:
     from .communicate import MypvCommunicator
@@ -102,6 +103,8 @@ class MpyDevice:
         self.control_skip = 0
         # Polls left before ``setup.jsn`` is read again; 0 means "read now".
         self.setup_skip = 0
+        # ``time.monotonic()`` of the next ``check_fwupd``; 0 sends it at once.
+        self.next_check_fwupd = 0.0
 
     async def initialize(self) -> None:
         """Get setup information, find sensors."""
@@ -120,6 +123,10 @@ class MpyDevice:
         )
         await self.comm.state_update(self)
         await self.init_entities()
+
+    def supports_fw_check(self) -> bool:
+        """Return whether the device knows the firmware update commands."""
+        return "fwversionlatest" in self.data or supports_remote_install(self.data)
 
     @property
     def name(self) -> str:
