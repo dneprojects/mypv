@@ -650,6 +650,15 @@
       "power_unit_firmware_acthor_9": {
         "name": "Firmware Leistungseinheit Acthor 9"
       }
+    },
+    "water_heater": {
+      "water_heater": {
+        "state": {
+          "boost": "Boost",
+          "active": "Aktiv",
+          "off": "Aus"
+        }
+      }
     }
   },
   "exceptions": {

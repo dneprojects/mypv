@@ -67,8 +67,10 @@ Like core `water_heater.py`: created when `mainmode != 6` and both
 `ww1target` and `temp1` are reported (core's primary mode HOT_WATER). Target
 `ww1target` uses the number entity's `SETUP_NUMBERS` spec (x10, 40-80 °C,
 step 1); the library declares divider 10 too. On/off via `devmode`.
-Operation modes: `off` (devmode 0), `electric` (devmode 1) and `high_demand`
-(manual boost, `bststrt` 1/0 like the boost buttons, shown from
+Operation modes, listed `boost`, `active`, `off`: own ids translated via
+`entity.water_heater.water_heater.state` (translation key without a name, so
+the device name stays). `off` is devmode 0, `active` devmode 1, `boost` the
+manual boost (`bststrt` 1/0 like the boost buttons, shown from
 `boostactive`). Boost is listed only while `bstmode == 1`, the switch's
 reading; the entity never writes `bstmode`. devmode is written only when it
 changes. The target is `ww1boost` during a boost, else `ww1target` (same

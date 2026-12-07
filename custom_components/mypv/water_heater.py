@@ -3,8 +3,6 @@
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.water_heater import (
-    STATE_ELECTRIC,
-    STATE_HIGH_DEMAND,
     WaterHeaterEntity,
     WaterHeaterEntityFeature,
 )
@@ -26,6 +24,9 @@ _TARGET_KEY = "ww1target"
 _BOOST_TARGET_KEY = "ww1boost"
 _DEVMODE_KEY = "devmode"
 _BSTMODE_KEY = "bstmode"
+# Own operation modes, translated by the integration.
+MODE_BOOST = "boost"
+MODE_ACTIVE = "active"
 # Same bounds and scaling as the "Target Temperature" number entity; the boost
 # temperature number uses identical ones.
 _TARGET = SETUP_NUMBERS[_TARGET_KEY]
@@ -69,7 +70,8 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
     def __init__(self, device: MpyDevice) -> None:
         """Initialize the water heater entity."""
         super().__init__(device, "water_heater")
-        self._attr_translation_key = None
+        # Translates the modes only; the name stays the device's.
+        self._attr_translation_key = "water_heater"
 
     @property
     def _enabled(self) -> bool:
@@ -87,9 +89,9 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
     @property
     def operation_list(self) -> list[str]:
         """Return the modes; Boost only while boost mode is enabled."""
-        modes = [STATE_OFF, STATE_ELECTRIC]
+        modes = [MODE_ACTIVE, STATE_OFF]
         if self._boost_mode:
-            modes.append(STATE_HIGH_DEMAND)
+            modes.insert(0, MODE_BOOST)
         return modes
 
     @property
@@ -97,7 +99,7 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         """Return off, PV heating or a running boost."""
         if not self._enabled:
             return STATE_OFF
-        return STATE_HIGH_DEMAND if self._boosting else STATE_ELECTRIC
+        return MODE_BOOST if self._boosting else MODE_ACTIVE
 
     @property
     def current_temperature(self) -> float | None:
@@ -112,9 +114,7 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
     @property
     def _target_key(self) -> str:
         return (
-            _BOOST_TARGET_KEY
-            if self.current_operation == STATE_HIGH_DEMAND
-            else _TARGET_KEY
+            _BOOST_TARGET_KEY if self.current_operation == MODE_BOOST else _TARGET_KEY
         )
 
     @staticmethod
@@ -169,7 +169,7 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         if operation_mode == STATE_OFF:
             await self._write(_DEVMODE_KEY, 0)
             return
-        if operation_mode == STATE_HIGH_DEMAND:
+        if operation_mode == MODE_BOOST:
             # Boost mode is the user's setting; never written from here.
             if not self._boost_mode:
                 raise ServiceValidationError(

@@ -76,6 +76,13 @@ async def test_translation_coverage(
         if platform in MAIN_FEATURES:
             # The device's main feature takes the device name.
             assert registry_entry.original_name is None
+            if registry_entry.translation_key is not None:
+                strings = ENTITY_STRINGS[platform][registry_entry.translation_key]
+                assert "name" not in strings
+                state = hass.states.get(registry_entry.entity_id)
+                assert state is not None
+                modes = state.attributes.get("operation_list", [])
+                assert set(modes) <= set(strings["state"])
             continue
         translation_key = registry_entry.translation_key
         assert translation_key, f"{registry_entry.entity_id} has no translation_key"

@@ -650,6 +650,15 @@
       "power_unit_firmware_acthor_9": {
         "name": "Power Unit Firmware Acthor 9"
       }
+    },
+    "water_heater": {
+      "water_heater": {
+        "state": {
+          "boost": "Boost",
+          "active": "Active",
+          "off": "Off"
+        }
+      }
     }
   },
   "exceptions": {

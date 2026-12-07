@@ -8,6 +8,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.mypv.connection import MyPVConnectionError
 from custom_components.mypv.const import COMM_HUB, DOMAIN
+from custom_components.mypv.water_heater import MODE_ACTIVE, MODE_BOOST
 from homeassistant.components.water_heater import (
     ATTR_CURRENT_TEMPERATURE,
     ATTR_OPERATION_LIST,
@@ -15,8 +16,6 @@ from homeassistant.components.water_heater import (
     DOMAIN as WATER_HEATER_DOMAIN,
     SERVICE_SET_OPERATION_MODE,
     SERVICE_SET_TEMPERATURE,
-    STATE_ELECTRIC,
-    STATE_HIGH_DEMAND,
 )
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -42,7 +41,7 @@ async def test_water_heater_state(
     """Water temperature from temp1, target from ww1target, both in tenths."""
     state = hass.states.get(ENTITY_ID)
     assert state is not None
-    assert state.state == STATE_ELECTRIC
+    assert state.state == MODE_ACTIVE
     assert state.attributes[ATTR_CURRENT_TEMPERATURE] == 45.2
     assert state.attributes[ATTR_TEMPERATURE] == 50.0
     assert state.attributes["min_temp"] == 40
@@ -115,7 +114,7 @@ async def test_set_temperature_writes_tenths(
     ("service", "expected", "state"),
     [
         pytest.param(SERVICE_TURN_OFF, "/setup.jsn?devmode=0", STATE_OFF, id="off"),
-        pytest.param(SERVICE_TURN_ON, "/setup.jsn?devmode=1", STATE_ELECTRIC, id="on"),
+        pytest.param(SERVICE_TURN_ON, "/setup.jsn?devmode=1", MODE_ACTIVE, id="on"),
     ],
 )
 @pytest.mark.usefixtures("setup_integration")
@@ -168,12 +167,23 @@ def _writes(world: FakeWorld) -> list[str]:
     ]
 
 
+async def test_operation_list_order_and_name(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry, mock_device: FakeWorld
+) -> None:
+    """Boost on top, off at the bottom; the entity keeps the device name."""
+    await _setup_device(hass, mock_config_entry, mock_device, {"bstmode": 1}, {})
+    state = hass.states.get(ENTITY_ID)
+    assert state is not None
+    assert state.attributes[ATTR_OPERATION_LIST] == ["boost", "active", "off"]
+    assert state.attributes["friendly_name"] == "AC ELWA 2 123456"
+
+
 @pytest.mark.parametrize(
     ("bstmode", "modes"),
     [
-        pytest.param(1, [STATE_OFF, STATE_ELECTRIC, STATE_HIGH_DEMAND], id="enabled"),
-        pytest.param(0, [STATE_OFF, STATE_ELECTRIC], id="disabled"),
-        pytest.param(3, [STATE_OFF, STATE_ELECTRIC], id="relay_variant"),
+        pytest.param(1, [MODE_BOOST, MODE_ACTIVE, STATE_OFF], id="enabled"),
+        pytest.param(0, [MODE_ACTIVE, STATE_OFF], id="disabled"),
+        pytest.param(3, [MODE_ACTIVE, STATE_OFF], id="relay_variant"),
     ],
 )
 async def test_operation_list_follows_boost_mode(
@@ -194,8 +204,8 @@ async def test_operation_list_follows_boost_mode(
     ("devmode", "boostactive", "operation", "target"),
     [
         pytest.param(0, 1, STATE_OFF, 50.0, id="off"),
-        pytest.param(1, 0, STATE_ELECTRIC, 50.0, id="electric"),
-        pytest.param(1, 1, STATE_HIGH_DEMAND, 45.0, id="boost"),
+        pytest.param(1, 0, MODE_ACTIVE, 50.0, id="electric"),
+        pytest.param(1, 1, MODE_BOOST, 45.0, id="boost"),
     ],
 )
 async def test_current_operation_and_target(
@@ -257,22 +267,18 @@ async def test_set_temperature_writes_the_active_target(
     ("devmode", "boostactive", "mode", "writes", "state"),
     [
         pytest.param(1, 0, STATE_OFF, ["devmode=0"], STATE_OFF, id="off"),
-        pytest.param(0, 0, STATE_ELECTRIC, ["devmode=1"], STATE_ELECTRIC, id="on"),
-        pytest.param(1, 0, STATE_ELECTRIC, [], STATE_ELECTRIC, id="already_on"),
-        pytest.param(
-            1, 1, STATE_ELECTRIC, ["bststrt=0"], STATE_ELECTRIC, id="stop_boost"
-        ),
+        pytest.param(0, 0, MODE_ACTIVE, ["devmode=1"], MODE_ACTIVE, id="on"),
+        pytest.param(1, 0, MODE_ACTIVE, [], MODE_ACTIVE, id="already_on"),
+        pytest.param(1, 1, MODE_ACTIVE, ["bststrt=0"], MODE_ACTIVE, id="stop_boost"),
         pytest.param(
             0,
             0,
-            STATE_HIGH_DEMAND,
+            MODE_BOOST,
             ["devmode=1", "bststrt=1"],
-            STATE_HIGH_DEMAND,
+            MODE_BOOST,
             id="boost_from_off",
         ),
-        pytest.param(
-            1, 0, STATE_HIGH_DEMAND, ["bststrt=1"], STATE_HIGH_DEMAND, id="boost"
-        ),
+        pytest.param(1, 0, MODE_BOOST, ["bststrt=1"], MODE_BOOST, id="boost"),
     ],
 )
 async def test_set_operation_mode(
@@ -317,7 +323,7 @@ async def test_boost_refused_without_boost_mode(
     )
 
     with pytest.raises(ServiceValidationError) as err:
-        await entity.async_set_operation_mode(STATE_HIGH_DEMAND)
+        await entity.async_set_operation_mode(MODE_BOOST)
 
     assert err.value.translation_key == "boost_mode_disabled"
     assert _writes(mock_device) == []
@@ -337,13 +343,13 @@ async def test_boost_start_failure_raises(
         await hass.services.async_call(
             WATER_HEATER_DOMAIN,
             SERVICE_SET_OPERATION_MODE,
-            {ATTR_ENTITY_ID: ENTITY_ID, ATTR_OPERATION_MODE: STATE_HIGH_DEMAND},
+            {ATTR_ENTITY_ID: ENTITY_ID, ATTR_OPERATION_MODE: MODE_BOOST},
             blocking=True,
         )
     assert err.value.translation_key == "setup_write_failed"
     state = hass.states.get(ENTITY_ID)
     assert state is not None
-    assert state.state == STATE_ELECTRIC
+    assert state.state == MODE_ACTIVE
 
 
 async def test_write_failure_raises(
@@ -365,4 +371,4 @@ async def test_write_failure_raises(
     assert err.value.translation_key == "setup_write_failed"
     state = hass.states.get(ENTITY_ID)
     assert state is not None
-    assert state.state == STATE_ELECTRIC
+    assert state.state == MODE_ACTIVE

@@ -3,6 +3,10 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
+## v1.8.0b3
+- Beta for 1.8.0.
+- Changed: water heater modes Boost, Active, Off.
+
 ## v1.8.0b2
 - Beta for 1.8.0.
 - New: water heater operation modes Off, Electric and Boost (Boost only while boost mode is enabled).
