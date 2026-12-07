@@ -3,30 +3,18 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
-## v1.8.0b3
-- Beta for 1.8.0.
-- Changed: water heater modes Boost, Active, Off.
-
-## v1.8.0b2
-- Beta for 1.8.0.
-- New: water heater operation modes Off, Electric and Boost (Boost only while boost mode is enabled).
-- New: hysteresis settings for target and boost temperature.
-- Changed: unconfirmed data points keep their raw names in English and German.
-- Fixed: "Relay" in English.
-
-## v1.8.0b1
-- Beta for 1.8.0.
-- The devices are asked for new firmware once a day.
-- A failed firmware update stops the installation with an error; the update state shows "Update failed".
-- Firmware download progress on AC•THOR devices that report `upd_pct`.
-- New diagnostics download, with addresses, serial numbers and passwords removed.
-- New "Restart" button per device.
-- Discovery via zeroconf.
-- Entries are identified by serial number; a device that got a new IP address is found again.
-- Address and password can be changed via "Reconfigure".
+## v1.8.0
+- New: water heater entity with the modes Boost, Active and Off (Boost only while boost mode is enabled); the target follows the active mode.
 - New: climate entity for space heating (AC•THOR mode 6).
-- New: water heater entity (target temperature, on/off) in addition to the existing entities.
-- Fixed: missing German entity names.
+- New: hysteresis settings for target and boost temperature.
+- New: "Restart" button per device.
+- New: diagnostics download.
+- New: discovery via zeroconf.
+- New: address and password can be changed via "Reconfigure".
+- Changed: entries are identified by serial number; a device with a new IP address is found again.
+- Changed: the devices are asked for new firmware once a day.
+- Fixed: a failed firmware update stops the installation with an error; the update state shows "Update failed".
+- Fixed: firmware download progress on AC•THOR devices.
 
 ## v1.7.12
 - Fixed: the "Power" and "PID Power" controls now have the unit W; Home Assistant warned about the missing unit (#63).
