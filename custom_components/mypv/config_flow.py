@@ -4,7 +4,7 @@ from collections.abc import Mapping
 import logging
 from typing import Any, NamedTuple
 
-import voluptuous as vol
+import probatio
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD
@@ -288,7 +288,7 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="confirm",
-            data_schema=vol.Schema({}),
+            data_schema=probatio.Schema({}),
             description_placeholders={
                 "name": self._discovery_name or "",
                 "ip": self._discovery_ip or "",
@@ -348,13 +348,15 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if not self._all_hosts_in_configuration_exist([ip])
         ]
         if available_ips:
-            ip_field: Any = vol.In(available_ips)
+            ip_field: Any = probatio.In(available_ips)
             default_ip = available_ips[0]
         else:
             ip_field = str
             default_ip = user_input.get(DEV_IP, "") if user_input else ""
 
-        setup_schema = vol.Schema({vol.Required(DEV_IP, default=default_ip): ip_field})
+        setup_schema = probatio.Schema(
+            {probatio.Required(DEV_IP, default=default_ip): ip_field}
+        )
 
         return self.async_show_form(
             step_id="user", data_schema=setup_schema, errors=self._errors
@@ -378,7 +380,7 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="password",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=probatio.Schema({probatio.Required(CONF_PASSWORD): str}),
             errors=errors,
             description_placeholders={
                 "name": self._pending_name or "myPV",
@@ -410,7 +412,7 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=probatio.Schema({probatio.Required(CONF_PASSWORD): str}),
             errors=errors,
             description_placeholders={"name": entry.title},
         )
@@ -465,12 +467,12 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     entry, unique_id=next(iter(serials)), data=data
                 )
 
-        schema = vol.Schema(
+        schema = probatio.Schema(
             {
-                vol.Required(
+                probatio.Required(
                     CONF_HOSTS, default=", ".join(entry.data.get(CONF_HOSTS, []))
                 ): str,
-                vol.Optional(CONF_PASSWORD): str,
+                probatio.Optional(CONF_PASSWORD): str,
             }
         )
         return self.async_show_form(

@@ -11,10 +11,16 @@ requires-python = ">=3.14"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Let Home Assistant install its httpx alias before respx is imported.
+addopts = "-p no:respx"
+pythonpath = ["."]
 testpaths = ["tests"]
 norecursedirs = [".git"]
 filterwarnings = [
     "ignore::pytest.PytestUnraisableExceptionWarning",
+    # Home Assistant core ignores this one too.
+    "ignore:Inheritance class HomeAssistantApplication from web.Application is discouraged:DeprecationWarning",
 ]
 
 [tool.coverage.run]
@@ -30,7 +36,7 @@ exclude_lines = [
 [tool.ruff]
 # Mirrors Home Assistant core's ruff config; only the per-file-ignores paths
 # are adapted to the HACS layout (custom_components/mypv).
-required-version = ">=0.16.5"
+required-version = ">=0.17.5"
 line-length = 88
 target-version = "py314"
 

@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock, patch
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.const import CONF_HOSTS, CONF_SERIALS, DEV_IP, DOMAIN
 from homeassistant.config_entries import SOURCE_DHCP, SOURCE_DISCOVERY, SOURCE_USER

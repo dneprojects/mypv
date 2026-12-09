@@ -17,7 +17,7 @@ from unittest.mock import AsyncMock, patch
 from urllib.parse import urlencode
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.connection import (
     MyPVAuthenticationError,
@@ -239,6 +239,12 @@ def healthy_spec() -> DeviceSpec:
         json={"/data.jsn": DATA_JSN, "/setup.jsn": SETUP_JSN},
         text={"/control.html": CONTROL_HTML},
     )
+
+
+@pytest.fixture
+def hass_config_dir(hass_tmp_config_dir: str) -> str:
+    """Give each test a writable config dir; the repo has no testing_config."""
+    return hass_tmp_config_dir
 
 
 @pytest.fixture(autouse=True)

@@ -4,6 +4,29 @@ Detailed, technical changelog for developers. End-user-facing release notes live
 in [`changelog.md`](changelog.md) as concise one-liners; this file keeps the full
 rationale and implementation detail for each release.
 
+## v1.8.1
+
+### Native temperature API, HA 2026.11 minimum (#65)
+HA 2026.11 deprecates `_attr_temperature_unit`, `current_temperature` and
+`target_temperature` on climate and water heater entities (removal 2027.11);
+it logs a warning when the class is created. `MpvClimate` and
+`MpvWaterHeater` now provide `_attr_native_temperature_unit`,
+`native_current_temperature` and `native_target_temperature`. The native API
+does not exist before 2026.11, so `hacs.json` requires 2026.11.0.
+`test_deprecations.py` loads a fresh copy of both modules and asserts no
+"provides the deprecated" record.
+
+### Test environment on HA 2026.12
+`pytest-homeassistant-custom-component` has no release for 2026.11+; tests now
+use HA's own `pytest-homeassistant==2026.12.0` (imports
+`pytest_homeassistant.*`, a temporary config dir via `hass_config_dir`,
+pytest options as in the habitron repo). ruff follows core to 0.17.5.
+What 2026.12 forced:
+- Config flow schemas are `probatio` schemas; `async_show_form` is typed for
+  them. Same fields and serialization (`probatio.to_field_list`).
+- A test used `device_registry.devices` as a mapping, which now raises; it
+  uses `async_entries_for_config_entry`.
+
 ## v1.8.0
 
 Features ported from core `my_pv` (my-pv 0.0.17); the custom transport stays.

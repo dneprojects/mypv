@@ -1,6 +1,6 @@
 """Tests for the myPV diagnostics."""
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.const import COMM_HUB, DOMAIN
 from custom_components.mypv.diagnostics import async_get_config_entry_diagnostics

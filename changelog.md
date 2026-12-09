@@ -3,6 +3,10 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
+## v1.8.1
+- Needs Home Assistant 2026.11 or later.
+- Fixed: deprecation warnings of the climate and water heater entities (#65).
+
 ## v1.8.0
 - New: water heater entity with the modes Boost, Active and Off (Boost only while boost mode is enabled); the target follows the active mode.
 - New: climate entity for space heating (AC•THOR mode 6).

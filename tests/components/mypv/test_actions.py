@@ -1,7 +1,7 @@
 """Tests for myPV entity actions and the reset service."""
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.const import DOMAIN
 from homeassistant.components.button import SERVICE_PRESS

@@ -3,7 +3,7 @@
 import asyncio
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.communicate import (
     _CONTROL_FAILURES_BEFORE_BACKOFF,

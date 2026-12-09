@@ -62,7 +62,7 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         | WaterHeaterEntityFeature.ON_OFF
         | WaterHeaterEntityFeature.OPERATION_MODE
     )
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_min_temp = _TARGET.min_value
     _attr_max_temp = _TARGET.max_value
     _attr_target_temperature_step = _TARGET.step
@@ -102,12 +102,12 @@ class MpvWaterHeater(MpvEntity, WaterHeaterEntity):
         return MODE_BOOST if self._boosting else MODE_ACTIVE
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the water temperature."""
         return self._scaled(self.device.data.get("temp1"))
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target of the active mode."""
         return self._scaled(self.device.setup.get(self._target_key))
 

@@ -57,7 +57,7 @@ class MpvClimate(MpvEntity, ClimateEntity):
         | ClimateEntityFeature.TURN_OFF
         | ClimateEntityFeature.TARGET_TEMPERATURE
     )
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_target_temperature_step = 0.1
     # Range from the my-PV library's AC.THOR config; the device reports none.
     _attr_min_temp = 5
@@ -77,12 +77,12 @@ class MpvClimate(MpvEntity, ClimateEntity):
         )
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the room temperature."""
         return self._scaled(self.device.data.get("temp1"))
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target room temperature."""
         return self._scaled(self.device.setup.get(_TARGET_KEY))
 

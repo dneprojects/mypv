@@ -1,6 +1,6 @@
 """Tests for the myPV reconfigure flow."""
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.const import CONF_HOSTS, CONF_SERIALS, DEV_IP
 from homeassistant.const import CONF_PASSWORD

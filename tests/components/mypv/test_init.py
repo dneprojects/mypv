@@ -3,7 +3,7 @@
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv import async_remove_config_entry_device
 from custom_components.mypv.communicate import _POLL_FAILURES_TOLERATED
@@ -283,9 +283,7 @@ async def test_remove_config_entry_device(
 ) -> None:
     """A device may always be removed from the config entry."""
     device_registry = dr.async_get(hass)
-    device = next(
-        device
-        for device in device_registry.devices.values()
-        if setup_integration.entry_id in device.config_entries
-    )
+    device = dr.async_entries_for_config_entry(
+        device_registry, setup_integration.entry_id
+    )[0]
     assert await async_remove_config_entry_device(hass, setup_integration, device)

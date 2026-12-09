@@ -2,7 +2,7 @@
 
 from unittest.mock import AsyncMock, patch
 
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.mypv.communicate import _CHECK_FWUPD_INTERVAL
 from custom_components.mypv.connection import MyPVConnectionError
