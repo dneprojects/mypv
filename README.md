@@ -10,7 +10,7 @@ Home Assistant Component for myPV
 
 ## Installation
 
-myPV is listed in the Home Assistant Marketplace.
+myPV is listed in the Home Assistant Marketplace. It needs Home Assistant 2026.11 or later.
 
 1. Open the **Marketplace** from **Settings**, search for **myPV** and install it.
 2. Restart Home Assistant when asked.
