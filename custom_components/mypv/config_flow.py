@@ -79,7 +79,6 @@ class MpvConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
     # 1.2: the unique id is the serial number of the first host.
     MINOR_VERSION = 2
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_POLL
 
     def __init__(self) -> None:
         """Initialize the config flow."""

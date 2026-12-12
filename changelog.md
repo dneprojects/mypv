@@ -3,6 +3,9 @@
 User-facing release notes. For the detailed technical changelog see
 [`developer_doc.md`](developer_doc.md).
 
+## v1.8.2
+- Fixed: deprecation warning about CONN_CLASS_LOCAL_POLL (#66).
+
 ## v1.8.1
 - Needs Home Assistant 2026.11 or later.
 - Fixed: deprecation warnings of the climate and water heater entities (#65).
